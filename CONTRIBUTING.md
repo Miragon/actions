@@ -94,4 +94,4 @@ npm run dev
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, …). [Release Please](.github/workflows/release.yml) opens a release pull request from them; merging it tags the release. All actions share this version, and a breaking change in one raises the major version for all. There is no floating major tag, because consumers pin the commit SHA.
 
-The examples in the READMEs and the docs name the SHA of the latest release. It is only known after the release, so update them in a follow-up pull request.
+The examples in the READMEs and the docs pin the SHA of the latest release. Release Please can only write the version, because the SHA does not exist before its pull request is merged. So [`update-examples.yml`](.github/workflows/update-examples.yml) runs after each release, opens a pull request with the new SHA and version, and merges it once the checks pass.
