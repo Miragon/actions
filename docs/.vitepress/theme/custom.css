@@ -1,0 +1,13 @@
+/* CLI output wraps instead of hiding warnings and fix hints behind a scrollbar.
+   Commands (sh) and files (json, ts) keep their lines. */
+.vp-doc div[class*="language-txt"] pre,
+.vp-doc div[class*="language-text"] pre,
+.vp-doc div[class*="language-console"] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vp-doc div[class*="language-txt"] pre code,
+.vp-doc div[class*="language-text"] pre code,
+.vp-doc div[class*="language-console"] pre code {
+  white-space: pre-wrap;
+}
