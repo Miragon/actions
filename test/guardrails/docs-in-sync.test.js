@@ -3,7 +3,8 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { ActionInputs } = require('../../pin-npm-dependencies/src/action-inputs.js');
+const { ActionInputs: PinInputs } = require('../../pin-npm-dependencies/src/action-inputs.js');
+const { ActionInputs: ValidateInputs } = require('../../validate-plugins/src/action-inputs.js');
 const { PinPolicy } = require('../../pin-npm-dependencies/src/pin-policy.js');
 
 function read(relativePath) {
@@ -43,35 +44,56 @@ describe('docs/pin-npm-dependencies/reference/rules.md', () => {
   });
 });
 
-describe('pin-npm-dependencies inputs', () => {
-  const inputsSection = read('pin-npm-dependencies/action.yml').split('\ninputs:\n')[1].split(/\n(?=\S)/)[0];
-  const defaultsInAction = Object.fromEntries(
-    [...inputsSection.matchAll(/^ {2}([\w-]+):\n(?: {4}.*\n)*? {4}default: '(.*)'$/gm)].map(([, name, value]) => [name, value]),
-  );
+const INPUTS_BY_ACTION = {
+  'pin-npm-dependencies': {
+    page: 'reference/inputs.md',
+    ActionInputs: PinInputs,
+    variableOf: name => `INPUT_${name.toUpperCase()}`,
+  },
+  'validate-plugins': {
+    page: 'getting-started.md',
+    ActionInputs: ValidateInputs,
+    variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
+  },
+};
 
-  it('are declared in action.yml with a default each', () => {
-    const declaredNames = [...inputsSection.matchAll(/^ {2}([\w-]+):$/gm)].map(([, name]) => name);
-    assert.ok(declaredNames.length > 0);
-    assert.deepEqual(Object.keys(defaultsInAction), declaredNames);
-  });
-
-  it('have the same names and defaults in docs/pin-npm-dependencies/reference/inputs.md', () => {
-    const defaultsInDocs = Object.fromEntries(
-      tableRowsBelow(read('docs/pin-npm-dependencies/reference/inputs.md'), 'Inputs')
-        .map(([name, value]) => [codeSpansIn(name)[0], codeSpansIn(value)[0].slice(1, -1)]),
-    );
-    assert.deepEqual(defaultsInDocs, defaultsInAction);
-  });
-
-  it('are exactly the ones ActionInputs reads', () => {
-    const variablesRead = new Set();
-    ActionInputs.fromEnv(new Proxy({}, { get: (_, variable) => void variablesRead.add(variable) }));
-    const inputVariables = [...variablesRead].filter(variable => variable.startsWith('INPUT_'));
-    assert.deepEqual(inputVariables.sort(), Object.keys(defaultsInAction).map(name => `INPUT_${name.toUpperCase()}`).sort());
-  });
-
-  it('have the same defaults in ActionInputs', () => {
-    const env = Object.fromEntries(Object.entries(defaultsInAction).map(([name, value]) => [`INPUT_${name.toUpperCase()}`, value]));
-    assert.deepEqual(ActionInputs.fromEnv({}), ActionInputs.fromEnv(env));
-  });
+it('the inputs of every action are compared', () => {
+  const root = path.join(__dirname, '..', '..');
+  const actions = fs.readdirSync(root).filter(folder => fs.existsSync(path.join(root, folder, 'action.yml')));
+  assert.deepEqual(Object.keys(INPUTS_BY_ACTION).sort(), actions);
 });
+
+for (const [action, { page, ActionInputs, variableOf }] of Object.entries(INPUTS_BY_ACTION)) {
+  describe(`${action} inputs`, () => {
+    const inputsSection = read(`${action}/action.yml`).split('\ninputs:\n')[1].split(/\n(?=\S)/)[0];
+    const defaultsInAction = Object.fromEntries(
+      [...inputsSection.matchAll(/^ {2}([\w-]+):\n(?: {4}.*\n)*? {4}default: '(.*)'$/gm)].map(([, name, value]) => [name, value]),
+    );
+
+    it('are declared in action.yml with a default each', () => {
+      const declaredNames = [...inputsSection.matchAll(/^ {2}([\w-]+):$/gm)].map(([, name]) => name);
+      assert.ok(declaredNames.length > 0);
+      assert.deepEqual(Object.keys(defaultsInAction), declaredNames);
+    });
+
+    it('have the same names and defaults in its docs page', () => {
+      const defaultsInDocs = Object.fromEntries(
+        tableRowsBelow(read(`docs/${action}/${page}`), 'Inputs')
+          .map(([name, value]) => [codeSpansIn(name)[0], codeSpansIn(value)[0].slice(1, -1)]),
+      );
+      assert.deepEqual(defaultsInDocs, defaultsInAction);
+    });
+
+    it('are exactly the ones ActionInputs reads', () => {
+      const variablesRead = new Set();
+      ActionInputs.fromEnv(new Proxy({}, { get: (_, variable) => void variablesRead.add(variable) }));
+      const inputVariables = [...variablesRead].filter(variable => variable.startsWith('INPUT_'));
+      assert.deepEqual(inputVariables.sort(), Object.keys(defaultsInAction).map(variableOf).sort());
+    });
+
+    it('have the same defaults in ActionInputs', () => {
+      const env = Object.fromEntries(Object.entries(defaultsInAction).map(([name, value]) => [variableOf(name), value]));
+      assert.deepEqual(ActionInputs.fromEnv({}), ActionInputs.fromEnv(env));
+    });
+  });
+}

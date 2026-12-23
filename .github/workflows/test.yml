@@ -40,6 +40,7 @@ jobs:
       matrix:
         action:
           - pin-npm-dependencies
+          - validate-plugins
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -141,6 +142,72 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./pin-npm-dependencies
 
+  validate-plugins-valid:
+    name: '[validate-plugins] passes on a valid marketplace and plugin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{"name":"m","owner":{"name":"o"},"metadata":{"description":"d"},"plugins":[{"name":"a","source":"./a","description":"d"}]}' > /tmp/proj/.claude-plugin/marketplace.json
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - uses: ./validate-plugins
+        with:
+          root-path: /tmp/proj
+
+  validate-plugins-invalid-plugin:
+    name: '[validate-plugins] fails on an invalid plugin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{"name":"m","owner":{"name":"o"},"metadata":{"description":"d"},"plugins":[{"name":"a","source":"./a","description":"d"}]}' > /tmp/proj/.claude-plugin/marketplace.json
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          mkdir -p /tmp/proj/b/.claude-plugin
+          echo '{"name":"b"}' > /tmp/proj/b/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - id: check
+        uses: ./validate-plugins
+        continue-on-error: true
+        with:
+          root-path: /tmp/proj
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-plugins-invalid-marketplace:
+    name: '[validate-plugins] fails on an invalid marketplace'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{broken' > /tmp/proj/.claude-plugin/marketplace.json
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - id: check
+        uses: ./validate-plugins
+        continue-on-error: true
+        with:
+          root-path: /tmp/proj
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-plugins-missing-marketplace:
+    name: '[validate-plugins] fails without a marketplace'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - id: check
+        uses: ./validate-plugins
+        continue-on-error: true
+        with:
+          root-path: /tmp/proj
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
   ci-gate:
     name: CI gate
     if: always()
@@ -155,6 +222,10 @@ jobs:
       - pin-npm-dependencies-files-passes
       - pin-npm-dependencies-files-fails
       - pin-npm-dependencies-self-check
+      - validate-plugins-valid
+      - validate-plugins-invalid-plugin
+      - validate-plugins-invalid-marketplace
+      - validate-plugins-missing-marketplace
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every needed job succeeded

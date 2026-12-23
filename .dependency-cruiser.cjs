@@ -1,8 +1,9 @@
 const PRODUCTION = '^[^/]+/src/';
 const TESTS = ['^test/', '^[^/]+/test/'];
-const PIN_SOURCES = '^pin-npm-dependencies/src/';
-const PIN_PURE_MODULES = `${PIN_SOURCES}(pin-policy|pin-report|action-inputs)[.]js$`;
-const PIN_INPUT_ERROR = `${PIN_SOURCES}input-error[.]js$`;
+const SAME_ACTION = '^$1/src/';
+const PURE_MODULES = ['^[^/]+/src/(pin-policy|[^/]+-report)[.]js$', '^pin-npm-dependencies/src/action-inputs[.]js$'];
+const LEAF_MODULES = '^([^/]+)/src/(pin-policy|[^/]+-report|action-inputs|input-error)[.]js$';
+const LOCATORS = '^([^/]+)/src/[^/]+-locator[.]js$';
 
 module.exports = {
   forbidden: [
@@ -15,31 +16,31 @@ module.exports = {
     },
     {
       name: 'pure-modules-without-node',
-      comment: 'The policy, the report and the inputs work on plain values. Files and paths belong to the locator and the check.',
+      comment: 'The policy, the reports and the inputs of the pin check work on plain values. Files and paths belong to the locators and the checks.',
       severity: 'error',
-      from: { path: PIN_PURE_MODULES },
+      from: { path: PURE_MODULES },
       to: { dependencyTypes: ['core'] },
     },
     {
       name: 'leaf-modules-stand-alone',
-      comment: 'The policy, the report, the inputs and the input error know no other module of the action.',
+      comment: 'The policy, the reports, the inputs and the input error know no other module of the action.',
       severity: 'error',
-      from: { path: [PIN_PURE_MODULES, PIN_INPUT_ERROR] },
-      to: { path: PIN_SOURCES },
+      from: { path: LEAF_MODULES },
+      to: { path: SAME_ACTION },
     },
     {
       name: 'locator-knows-only-the-input-error',
-      comment: 'Finding manifests is independent of checking and reporting them.',
+      comment: 'Finding files is independent of checking and reporting them.',
       severity: 'error',
-      from: { path: `${PIN_SOURCES}manifest-locator[.]js$` },
-      to: { path: PIN_SOURCES, pathNot: PIN_INPUT_ERROR },
+      from: { path: LOCATORS },
+      to: { path: SAME_ACTION, pathNot: '^$1/src/input-error[.]js$' },
     },
     {
       name: 'actions-stand-alone',
       comment: 'Each action ships on its own and never imports another one.',
       severity: 'error',
       from: { path: '^([^/]+)/src/' },
-      to: { path: PRODUCTION, pathNot: '^$1/src/' },
+      to: { path: PRODUCTION, pathNot: SAME_ACTION },
     },
     {
       name: 'no-npm-packages-in-production',

@@ -35,6 +35,17 @@ updates:
         patterns:
           - "*"
 
+  - package-ecosystem: "npm"
+    directory: "/validate-plugins"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    # A new Claude Code can validate more strictly. "fix" makes a release of it, so consumers get it as their own update.
+    commit-message:
+      prefix: "fix"
+      include: "scope"
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
