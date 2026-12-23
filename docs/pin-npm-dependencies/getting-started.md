@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Enforce pinned dependencies
-        uses: Miragon/actions/pin-npm-dependencies@<commit-sha> # v1.0.0
+        uses: Miragon/actions/pin-npm-dependencies@c41c0d3a7ba3ba6c25882b6119255ed20a032994 # v1.0.0
 
       - run: npm ci
       - run: npm test
