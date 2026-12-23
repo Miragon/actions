@@ -1,0 +1,167 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run lint:deadcode
+      - run: npm run lint:boundaries
+
+  mutation-tests:
+    name: Mutation tests (${{ matrix.action }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        action:
+          - pin-npm-dependencies
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx stryker run
+        env:
+          ACTION: ${{ matrix.action }}
+
+  pin-npm-dependencies-root-path-passes:
+    name: '[pin-npm-dependencies] root-path: passes on all-pinned'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj
+          echo '{"dependencies":{"foo":"1.0.0"},"devDependencies":{"bar":"2.3.4"}}' > /tmp/proj/package.json
+      - uses: ./pin-npm-dependencies
+        with:
+          root-path: /tmp/proj
+
+  pin-npm-dependencies-root-path-excludes-node-modules:
+    name: '[pin-npm-dependencies] root-path: ignores node_modules'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/node_modules/foo
+          echo '{"dependencies":{"a":"1.0.0"}}' > /tmp/proj/package.json
+          echo '{"dependencies":{"b":"^9.9.9"}}' > /tmp/proj/node_modules/foo/package.json
+      - uses: ./pin-npm-dependencies
+        with:
+          root-path: /tmp/proj
+
+  pin-npm-dependencies-monorepo-passes:
+    name: '[pin-npm-dependencies] monorepo: passes when all packages are pinned'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/mono/packages/a /tmp/mono/packages/b
+          echo '{"dependencies":{"foo":"1.0.0"}}' > /tmp/mono/packages/a/package.json
+          echo '{"dependencies":{"bar":"2.0.0"}}' > /tmp/mono/packages/b/package.json
+      - uses: ./pin-npm-dependencies
+        with:
+          root-path: /tmp/mono
+
+  pin-npm-dependencies-monorepo-fails:
+    name: '[pin-npm-dependencies] monorepo: fails when one package has a range'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/mono/packages/a /tmp/mono/packages/b
+          echo '{"dependencies":{"foo":"1.0.0"}}' > /tmp/mono/packages/a/package.json
+          echo '{"dependencies":{"bar":"^2.0.0"}}' > /tmp/mono/packages/b/package.json
+      - id: check
+        uses: ./pin-npm-dependencies
+        continue-on-error: true
+        with:
+          root-path: /tmp/mono
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  pin-npm-dependencies-files-passes:
+    name: '[pin-npm-dependencies] files: passes on explicitly listed pinned files'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/a /tmp/proj/b
+          echo '{"dependencies":{"foo":"1.0.0"}}' > /tmp/proj/a/package.json
+          echo '{"dependencies":{"bar":"2.0.0"}}' > /tmp/proj/b/package.json
+      - uses: ./pin-npm-dependencies
+        with:
+          files: |
+            /tmp/proj/a/package.json
+            /tmp/proj/b/package.json
+
+  pin-npm-dependencies-files-fails:
+    name: '[pin-npm-dependencies] files: fails on explicitly listed file with a range'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj
+          echo '{"dependencies":{"foo":"^1.0.0"}}' > /tmp/proj/package.json
+      - id: check
+        uses: ./pin-npm-dependencies
+        continue-on-error: true
+        with:
+          files: /tmp/proj/package.json
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  pin-npm-dependencies-self-check:
+    name: '[pin-npm-dependencies] self-check: passes on this repository'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./pin-npm-dependencies
+
+  ci-gate:
+    name: CI gate
+    if: always()
+    needs:
+      - unit-tests
+      - lint
+      - mutation-tests
+      - pin-npm-dependencies-root-path-passes
+      - pin-npm-dependencies-root-path-excludes-node-modules
+      - pin-npm-dependencies-monorepo-passes
+      - pin-npm-dependencies-monorepo-fails
+      - pin-npm-dependencies-files-passes
+      - pin-npm-dependencies-files-fails
+      - pin-npm-dependencies-self-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every needed job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

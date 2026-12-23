@@ -1,0 +1,20 @@
+{
+  "name": "miragon-actions",
+  "version": "0.0.0",
+  "description": "GitHub Actions by Miragon, one folder per action",
+  "scripts": {
+    "test": "node --test \"*/test/*.test.js\" \"test/**/*.test.js\"",
+    "lint": "oxlint */src */test test",
+    "lint:deadcode": "knip",
+    "verify": "npm run lint && npm run lint:deadcode && npm run lint:boundaries && npm test",
+    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs */src",
+    "test:mutation": "for action in */action.yml; do ACTION=$(dirname $action) stryker run || exit 1; done"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "dependency-cruiser": "18.9.1",
+    "knip": "6.56.0",
+    "oxlint": "1.97.0"
+  }
+}
