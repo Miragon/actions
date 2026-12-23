@@ -65,7 +65,9 @@ describe('the examples in READMEs and docs', () => {
   });
 
   it('all pin the same release', () => {
-    assert.equal(new Set(references.map(({ version }) => version)).size, 1);
+    const [version, ...otherVersions] = new Set(references.map(reference => reference.version));
+    assert.match(version, /^[\da-f]{40} # v\d+\.\d+\.\d+$/);
+    assert.deepEqual(otherVersions, []);
   });
 });
 
