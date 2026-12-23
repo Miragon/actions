@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/Miragon/actions/compare/v1.0.0...v1.1.0) (2026-12-23)
+
+
+### Features
+
+* add the validate-plugins action ([#8](https://github.com/Miragon/actions/issues/8)) ([4d31031](https://github.com/Miragon/actions/commit/4d31031492488df2bb7c433650c2fc8fc6d6e453))
+
 ## 1.0.0 (2026-12-23)
 
 
