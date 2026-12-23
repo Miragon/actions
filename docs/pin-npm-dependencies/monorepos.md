@@ -7,7 +7,7 @@ Check a whole monorepo, one package, a fixed list of files or each package in it
 The default checks every `package.json` below the repository root, workspaces included, and skips folders named `node_modules`, `.git`, `dist` and `build` at any depth:
 
 ```yaml
-- uses: Miragon/actions/pin-npm-dependencies@c41c0d3a7ba3ba6c25882b6119255ed20a032994 # v1.0.0
+- uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
 ```
 
 ## Check one package
@@ -15,7 +15,7 @@ The default checks every `package.json` below the repository root, workspaces in
 `root-path` starts the search in a folder, relative to the repository root:
 
 ```yaml
-- uses: Miragon/actions/pin-npm-dependencies@c41c0d3a7ba3ba6c25882b6119255ed20a032994 # v1.0.0
+- uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
   with:
     root-path: packages/my-lib
 ```
@@ -25,7 +25,7 @@ The default checks every `package.json` below the repository root, workspaces in
 `files` checks exactly these files and ignores `root-path`. It is also the only way to leave out a folder, such as test fixtures:
 
 ```yaml
-- uses: Miragon/actions/pin-npm-dependencies@c41c0d3a7ba3ba6c25882b6119255ed20a032994 # v1.0.0
+- uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
   with:
     files: |
       package.json
@@ -46,7 +46,7 @@ jobs:
         package: [core, ui, cli]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/pin-npm-dependencies@c41c0d3a7ba3ba6c25882b6119255ed20a032994 # v1.0.0
+      - uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
         with:
           root-path: packages/${{ matrix.package }}
 ```
@@ -56,7 +56,7 @@ jobs:
 A package you publish states its peer dependencies as a range on purpose (`"react": "^18.0.0 || ^19.0.0"`). The action leaves `peerDependencies` out by default. Turn them on only for applications that never publish:
 
 ```yaml
-- uses: Miragon/actions/pin-npm-dependencies@c41c0d3a7ba3ba6c25882b6119255ed20a032994 # v1.0.0
+- uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
   with:
     check-peer-dependencies: 'true'
 ```
