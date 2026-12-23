@@ -1,6 +1,6 @@
 {
   "name": "miragon-actions",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "GitHub Actions by Miragon, one folder per action",
   "scripts": {
     "test": "node --test \"*/test/*.test.js\" \"test/**/*.test.js\"",
