@@ -1,0 +1,63 @@
+name: Update the examples
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release the examples should pin, such as v1.1.0
+        required: true
+
+permissions: {}
+
+jobs:
+  update-examples:
+    name: Pin the examples to the release
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RELEASE_PLEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Pin every example to the commit of the release
+        run: |
+          release_sha=$(git rev-parse --verify "$TAG^{commit}")
+          git ls-files -z '*.md' ':!CHANGELOG.md' |
+            xargs -0 sed -i -E "s|(uses: Miragon/actions/[a-z0-9-]+)@.*|\1@$release_sha # $TAG|"
+
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        id: pull-request
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          sign-commits: true
+          branch: docs/update-examples
+          delete-branch: true
+          commit-message: "docs: pin the examples to ${{ env.TAG }}"
+          title: "docs: pin the examples to ${{ env.TAG }}"
+          body: |
+            ## Why
+
+            The commit SHA of a release is only known after its release pull request is merged, so Release Please cannot write it into the examples.
+
+            ## What
+
+            - Every example in the READMEs and the docs pins ${{ env.TAG }}.
+
+      - name: Merge once the checks pass
+        if: steps.pull-request.outputs.pull-request-number
+        run: gh pr merge --auto --squash "$PR_NUMBER"
+        env:
+          PR_NUMBER: ${{ steps.pull-request.outputs.pull-request-number }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
