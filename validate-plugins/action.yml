@@ -1,0 +1,30 @@
+name: 'Validate Claude Code Plugins'
+description: 'Fails the build if a Claude Code marketplace or one of its plugins is invalid, and lists all invalid ones at once.'
+author: 'Miragon GmbH'
+
+branding:
+  icon: 'check-circle'
+  color: 'blue'
+
+inputs:
+  root-path:
+    description: 'Folder that holds .claude-plugin/marketplace.json, relative to the repository root.'
+    required: false
+    default: '.'
+
+runs:
+  using: composite
+  steps:
+    - name: Install the pinned Claude Code
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        node node_modules/@anthropic-ai/claude-code/install.cjs
+
+    - name: Validate the marketplace and every plugin
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/index.js"
+      env:
+        INPUT_ROOT_PATH: ${{ inputs.root-path }}
+        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1'

@@ -43,16 +43,24 @@ New packages are dev dependencies only, pinned to an exact version and at least 
 - An action never imports another one.
 - There are no cycles, and production code imports no npm package and no test.
 
-For `pin-npm-dependencies`:
-
-- `pin-policy.js`, `pin-report.js` and `action-inputs.js` work on plain values. They import no Node module and no other module of the action.
-- `input-error.js` imports no other module of the action, and `manifest-locator.js` imports only `input-error.js`.
+- `pin-policy.js`, every `*-report.js`, `action-inputs.js` and `input-error.js` import no other module of the action. The policy and the reports import no Node module either.
+- A `*-locator.js` imports only `input-error.js` from its action.
 
 [`test/guardrails/boundaries-fire.test.js`](test/guardrails/boundaries-fire.test.js) breaks each rule once. Add an import there when you add a rule.
 
+## The pinned Claude Code
+
+`validate-plugins` installs the Claude Code version in [`validate-plugins/package.json`](validate-plugins/package.json). Dependabot updates it once a month as `fix(deps)`, so each update becomes a release and reaches consumers as their own pull request. To run the action on a local repository:
+
+```sh
+npm ci --prefix validate-plugins --ignore-scripts
+node validate-plugins/node_modules/@anthropic-ai/claude-code/install.cjs
+GITHUB_WORKSPACE=<path to the repository> node validate-plugins/src/index.js
+```
+
 ## Docs that follow the code
 
-[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or [`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md) and `action.yml`, in the same pull request.
+[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), [`getting-started.md`](docs/validate-plugins/getting-started.md)) and `action.yml`, in the same pull request.
 
 ## Add an action
 

@@ -8,6 +8,7 @@ export default miragonDocs({
   githubStars: false,
   nav: [
     { text: "pin-npm-dependencies", link: "/pin-npm-dependencies/getting-started", activeMatch: "^/pin-npm-dependencies/" },
+    { text: "validate-plugins", link: "/validate-plugins/getting-started", activeMatch: "^/validate-plugins/" },
   ],
   sidebar: {
     "/pin-npm-dependencies/": [
@@ -34,6 +35,9 @@ export default miragonDocs({
           { text: "Rules", link: "/pin-npm-dependencies/reference/rules" },
         ],
       },
+    ],
+    "/validate-plugins/": [
+      { text: "Start", items: [{ text: "Getting started", link: "/validate-plugins/getting-started" }] },
     ],
   },
 })

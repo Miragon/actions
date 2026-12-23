@@ -13,6 +13,7 @@ GitHub Actions we use in our own repositories. Each action has its own folder, a
 | Action | What it does |
 |---|---|
 | [`pin-npm-dependencies`](./pin-npm-dependencies/getting-started.md) | Fails the pull request when a `package.json` uses a version range, `latest` or a git branch instead of an exact version. |
+| [`validate-plugins`](./validate-plugins/getting-started.md) | Fails the pull request when a Claude Code marketplace or one of its plugins is invalid, and lists all invalid ones at once. |
 
 ## Use an action
 
