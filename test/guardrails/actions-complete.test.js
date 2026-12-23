@@ -19,6 +19,13 @@ function listItemsBelow(yaml, key) {
   return items.trim().split('\n').map(line => line.replace(/^ *- /, ''));
 }
 
+function markdownFiles() {
+  const pages = fs.readdirSync(path.join(PROJECT_ROOT, 'docs'), { recursive: true })
+    .filter(file => file.endsWith('.md') && !file.startsWith('node_modules'))
+    .map(file => path.join('docs', file));
+  return ['README.md', ...actions.map(action => path.join(action, 'README.md')), ...pages];
+}
+
 const actions = fs.readdirSync(PROJECT_ROOT).filter(folder => exists(folder, 'action.yml'));
 const jobsById = Object.fromEntries(
   read('.github', 'workflows', 'test.yml')
@@ -48,6 +55,20 @@ describe('the CI gate', () => {
   });
 });
 
+describe('the examples in READMEs and docs', () => {
+  const references = markdownFiles()
+    .flatMap(file => [...read(file).matchAll(/uses: Miragon\/actions\/([\w-]+)@(.+)$/gim)])
+    .map(([, action, version]) => ({ action, version }));
+
+  it('use only actions of this repository', () => {
+    assert.deepEqual([...new Set(references.map(({ action }) => action))].sort(), actions);
+  });
+
+  it('all pin the same release', () => {
+    assert.equal(new Set(references.map(({ version }) => version)).size, 1);
+  });
+});
+
 for (const action of actions) {
   describe(action, () => {
     it('has an entry point', () => {
@@ -57,6 +78,16 @@ for (const action of actions) {
     it('has unit tests', () => {
       const tests = fs.readdirSync(path.join(PROJECT_ROOT, action, 'test'));
       assert.ok(tests.some(file => file.endsWith('.test.js')));
+    });
+
+    it('has a README and a docs page', () => {
+      assert.ok(exists(action, 'README.md'));
+      assert.ok(exists('docs', action, 'getting-started.md'));
+    });
+
+    it('has a row in the overviews', () => {
+      assert.ok(read('README.md').includes(`\n| [\`${action}\`](${action}) |`));
+      assert.ok(read('docs', 'index.md').includes(`\n| [\`${action}\`](./${action}/getting-started.md) |`));
     });
 
     it('has an integration job', () => {
