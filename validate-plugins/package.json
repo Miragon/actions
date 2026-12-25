@@ -4,6 +4,6 @@
   "private": true,
   "description": "The pinned Claude Code that the validate-plugins action installs",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.348"
+    "@anthropic-ai/claude-code": "2.1.352"
   }
 }
