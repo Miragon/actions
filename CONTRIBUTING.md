@@ -58,9 +58,17 @@ node validate-plugins/node_modules/@anthropic-ai/claude-code/install.cjs
 GITHUB_WORKSPACE=<path to the repository> node validate-plugins/src/index.js
 ```
 
+## The pinned Node
+
+`validate-skills` sets up the Node version in [`validate-skills/action.yml`](validate-skills/action.yml), because GitHub runs JavaScript actions on Node 24 at most. No bot updates that version, so raise it by hand to a release that is at least 7 days old. To run the action on a local repository:
+
+```sh
+GITHUB_WORKSPACE=<path to the repository> node validate-skills/src/index.js
+```
+
 ## Docs that follow the code
 
-[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), [`getting-started.md`](docs/validate-plugins/getting-started.md)) and `action.yml`, in the same pull request.
+[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-plugins`](docs/validate-plugins/getting-started.md) and [`validate-skills`](docs/validate-skills/getting-started.md)) and `action.yml`, in the same pull request.
 
 ## Add an action
 

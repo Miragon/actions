@@ -41,6 +41,7 @@ jobs:
         action:
           - pin-npm-dependencies
           - validate-plugins
+          - validate-skills
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -208,6 +209,91 @@ jobs:
           root-path: /tmp/proj
       - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
 
+  validate-skills-valid:
+    name: '[validate-skills] passes with a warning for a long reference'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          seq 501 > fixture/a/references/long.md
+          git add fixture
+      - uses: ./validate-skills
+        with:
+          paths: fixture
+
+  validate-skills-invalid:
+    name: '[validate-skills] fails on an unexpected folder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          mkdir fixture/a/junk && touch fixture/a/junk/file
+          git add fixture
+      - id: check
+        uses: ./validate-skills
+        continue-on-error: true
+        with:
+          paths: fixture
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-skills-rules:
+    name: '[validate-skills] applies the levels of the rules input'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          seq 501 > fixture/a/references/long.md
+          mkdir fixture/a/junk && touch fixture/a/junk/file
+          git add fixture
+      - id: check
+        uses: ./validate-skills
+        continue-on-error: true
+        with:
+          paths: fixture
+          rules: |
+            skill-structure: off
+            reference-length: error
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-skills-rule-off:
+    name: '[validate-skills] passes when the broken rule is off'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          mkdir fixture/a/junk && touch fixture/a/junk/file
+          git add fixture
+      - uses: ./validate-skills
+        with:
+          paths: fixture
+          rules: 'skill-structure: off'
+
+  validate-skills-missing-path:
+    name: '[validate-skills] fails on a path without a skill'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          git add fixture
+      - id: check
+        uses: ./validate-skills
+        continue-on-error: true
+        with:
+          paths: |
+            fixture
+            typo
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
   ci-gate:
     name: CI gate
     if: always()
@@ -226,6 +312,11 @@ jobs:
       - validate-plugins-invalid-plugin
       - validate-plugins-invalid-marketplace
       - validate-plugins-missing-marketplace
+      - validate-skills-valid
+      - validate-skills-invalid
+      - validate-skills-rules
+      - validate-skills-rule-off
+      - validate-skills-missing-path
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every needed job succeeded

@@ -47,7 +47,9 @@ updates:
       include: "scope"
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/validate-skills"
     schedule:
       interval: "weekly"
     cooldown:

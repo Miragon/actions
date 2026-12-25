@@ -9,6 +9,7 @@ export default miragonDocs({
   nav: [
     { text: "pin-npm-dependencies", link: "/pin-npm-dependencies/getting-started", activeMatch: "^/pin-npm-dependencies/" },
     { text: "validate-plugins", link: "/validate-plugins/getting-started", activeMatch: "^/validate-plugins/" },
+    { text: "validate-skills", link: "/validate-skills/getting-started", activeMatch: "^/validate-skills/" },
   ],
   sidebar: {
     "/pin-npm-dependencies/": [
@@ -38,6 +39,9 @@ export default miragonDocs({
     ],
     "/validate-plugins/": [
       { text: "Start", items: [{ text: "Getting started", link: "/validate-plugins/getting-started" }] },
+    ],
+    "/validate-skills/": [
+      { text: "Start", items: [{ text: "Getting started", link: "/validate-skills/getting-started" }] },
     ],
   },
 })

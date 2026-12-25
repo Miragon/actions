@@ -10,6 +10,7 @@ const PROJECT_ROOT = path.join(__dirname, '..', '..');
 const DEPENDENCY_CRUISER = path.join(PROJECT_ROOT, 'node_modules', 'dependency-cruiser', 'bin', 'dependency-cruiser.mjs');
 const PIN = 'pin-npm-dependencies';
 const VALIDATE = 'validate-plugins';
+const SKILLS = 'validate-skills';
 
 const VIOLATIONS = [
   { rule: 'no-cycles', file: `${PIN}/src/pin-check.js`, imports: './index.js' },
@@ -29,10 +30,13 @@ const VIOLATIONS = [
   { rule: 'leaf-modules-stand-alone', file: `${VALIDATE}/src/action-inputs.js`, imports: './input-error.js' },
   { rule: 'locator-knows-only-the-input-error', file: `${VALIDATE}/src/plugin-locator.js`, imports: './claude-validator.js' },
   { rule: 'actions-stand-alone', file: `${VALIDATE}/src/plugins-check.js`, imports: `../../${PIN}/src/index.js` },
+  { rule: 'leaf-modules-stand-alone', file: `${SKILLS}/src/skill-report.js`, imports: './input-error.js' },
+  { rule: 'locator-knows-only-the-input-error', file: `${SKILLS}/src/skill-locator.js`, imports: './skill-report.js' },
+  { rule: 'actions-stand-alone', file: `${SKILLS}/src/skills-check.js`, imports: `../../${PIN}/src/index.js` },
 ];
 
 function cruise(directory) {
-  const args = [DEPENDENCY_CRUISER, '--config', '.dependency-cruiser.cjs', '--output-type', 'json', `${PIN}/src`, `${VALIDATE}/src`];
+  const args = [DEPENDENCY_CRUISER, '--config', '.dependency-cruiser.cjs', '--output-type', 'json', `${PIN}/src`, `${VALIDATE}/src`, `${SKILLS}/src`];
   return new Promise((resolve, reject) => {
     execFile(process.execPath, args, { cwd: directory, maxBuffer: 16 * 1024 * 1024 }, (error, stdout) => {
       if (stdout) resolve(JSON.parse(stdout).summary.violations);
@@ -44,7 +48,7 @@ function cruise(directory) {
 async function rulesBrokenBy({ file, imports }) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'boundaries-'));
   try {
-    for (const copied of [`${PIN}/src`, `${PIN}/test`, `${VALIDATE}/src`, 'test', 'package.json', '.dependency-cruiser.cjs']) {
+    for (const copied of [`${PIN}/src`, `${PIN}/test`, `${VALIDATE}/src`, `${SKILLS}/src`, 'test', 'package.json', '.dependency-cruiser.cjs']) {
       fs.cpSync(path.join(PROJECT_ROOT, copied), path.join(directory, copied), { recursive: true });
     }
     fs.symlinkSync(path.join(PROJECT_ROOT, 'node_modules'), path.join(directory, 'node_modules'), 'dir');
