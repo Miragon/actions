@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Miragon/actions/compare/v1.1.0...v1.2.0) (2026-12-25)
+
+
+### Features
+
+* add the validate-skills action ([#15](https://github.com/Miragon/actions/issues/15)) ([4ce2e0d](https://github.com/Miragon/actions/commit/4ce2e0dd79aa74084853970be412dd01c5036961))
+
 ## [1.1.0](https://github.com/Miragon/actions/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 
