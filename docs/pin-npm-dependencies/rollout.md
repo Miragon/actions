@@ -10,7 +10,7 @@ Turn the check on in many repositories without blocking every pull request on da
 
 ```yaml{3}
 - name: Enforce pinned dependencies
-  uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
+  uses: Miragon/actions/pin-npm-dependencies@7ed43556ba43415ebdcd8c63947b43147b4ab2ec # v1.2.0
   continue-on-error: true
 ```
 
@@ -29,7 +29,7 @@ Remove `continue-on-error`. Make the job a required status check in the branch p
 The action has no exclude input. Folders named `node_modules`, `.git`, `dist` and `build` are skipped. To leave out anything else, such as test fixtures or `vendor/`, list the files to check:
 
 ```yaml
-- uses: Miragon/actions/pin-npm-dependencies@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
+- uses: Miragon/actions/pin-npm-dependencies@7ed43556ba43415ebdcd8c63947b43147b4ab2ec # v1.2.0
   with:
     files: |
       package.json

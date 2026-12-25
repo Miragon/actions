@@ -14,7 +14,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/validate-skills@55d8928074c014e92dc1446023b7e00a6da3e7e5 # v1.1.0
+      - uses: Miragon/actions/validate-skills@7ed43556ba43415ebdcd8c63947b43147b4ab2ec # v1.2.0
 ```
 
 It needs no token and no marketplace. [Getting started](https://miragon.github.io/actions/validate-skills/getting-started) explains the rules, how to change their level per repository and the inputs.
