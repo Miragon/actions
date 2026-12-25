@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ActionInputs: PinInputs } = require('../../pin-npm-dependencies/src/action-inputs.js');
 const { ActionInputs: ValidateInputs } = require('../../validate-plugins/src/action-inputs.js');
+const { ActionInputs: SkillInputs } = require('../../validate-skills/src/action-inputs.js');
+const { SkillRuleSet } = require('../../validate-skills/src/skill-rule-set.js');
 const { PinPolicy } = require('../../pin-npm-dependencies/src/pin-policy.js');
 
 function read(relativePath) {
@@ -44,6 +46,16 @@ describe('docs/pin-npm-dependencies/reference/rules.md', () => {
   });
 });
 
+it('docs/validate-skills/getting-started.md lists every rule with its default level', () => {
+  const brokenSkill = { name: 'a', topLevelEntries: ['junk'], references: ['references/a.yml', 'references/b.md'], lineCountOf: () => 2 };
+  const levelsInCode = new SkillRuleSet({ rules: [], maxSkillLines: 1, maxReferenceLines: 1 })
+    .findingsIn(brokenSkill)
+    .map(({ rule, level }) => [rule, level]);
+  const levelsInDocs = tableRowsBelow(read('docs/validate-skills/getting-started.md'), 'Rules')
+    .map(([rule, level]) => [codeSpansIn(rule)[0], codeSpansIn(level)[0]]);
+  assert.deepEqual(Object.fromEntries(levelsInDocs), Object.fromEntries(levelsInCode));
+});
+
 const INPUTS_BY_ACTION = {
   'pin-npm-dependencies': {
     page: 'reference/inputs.md',
@@ -53,6 +65,11 @@ const INPUTS_BY_ACTION = {
   'validate-plugins': {
     page: 'getting-started.md',
     ActionInputs: ValidateInputs,
+    variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
+  },
+  'validate-skills': {
+    page: 'getting-started.md',
+    ActionInputs: SkillInputs,
     variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
   },
 };
