@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/Miragon/actions/compare/v2.0.0...v2.1.0) (2026-12-29)
+
+
+### Features
+
+* add validate-agents-md ([#32](https://github.com/Miragon/actions/issues/32)) ([7459ff2](https://github.com/Miragon/actions/commit/7459ff2623fb12d31912a5889c8215d86301ed63)), refs [#30](https://github.com/Miragon/actions/issues/30)
+
 ## [2.0.0](https://github.com/Miragon/actions/compare/v1.3.0...v2.0.0) (2026-12-29)
 
 
