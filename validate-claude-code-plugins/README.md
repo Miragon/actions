@@ -14,7 +14,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/validate-claude-code-plugins@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
+      - uses: Miragon/actions/validate-claude-code-plugins@d6fa23c44e9ec42a949d73646c963928ccd88229 # v2.1.0
 ```
 
 It needs no token, no Claude login and no API key. [Getting started](https://miragon.github.io/actions/validate-claude-code-plugins/getting-started) explains which plugins it finds, its input and what it reports.
