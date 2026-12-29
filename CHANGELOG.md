@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/Miragon/actions/compare/v2.1.0...v2.1.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump @anthropic-ai/claude-code ([#36](https://github.com/Miragon/actions/issues/36)) ([b65fb00](https://github.com/Miragon/actions/commit/b65fb00624bcdb36859bcaa7487da22e779998f9))
+
 ## [2.1.0](https://github.com/Miragon/actions/compare/v2.0.0...v2.1.0) (2026-12-29)
 
 
