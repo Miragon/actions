@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Miragon/actions/compare/v1.2.1...v1.3.0) (2026-12-29)
+
+
+### Features
+
+* rename the validate actions and keep the old names as aliases ([#22](https://github.com/Miragon/actions/issues/22)) ([8662ad1](https://github.com/Miragon/actions/commit/8662ad19b8c3a008e73d2ef6ddbc73d452a788c9))
+
 ## [1.2.1](https://github.com/Miragon/actions/compare/v1.2.0...v1.2.1) (2026-12-25)
 
 
