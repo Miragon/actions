@@ -14,7 +14,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/validate-agents-md@d6fa23c44e9ec42a949d73646c963928ccd88229 # v2.1.0
+      - uses: Miragon/actions/validate-agents-md@5a09154b8f3160116b1a0a3f7f6f65b0bcf1a3e1 # v2.1.1
 ```
 
 It needs no token and does not change the Node version of the job. [Getting started](https://miragon.github.io/actions/validate-agents-md/getting-started) explains the rules, how to fix findings and how to skip folders.
