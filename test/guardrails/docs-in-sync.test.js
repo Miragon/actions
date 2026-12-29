@@ -7,7 +7,6 @@ const { ActionInputs: PinInputs } = require('../../pin-npm-dependencies/src/acti
 const { ActionInputs: ValidateInputs } = require('../../validate-claude-code-plugins/src/action-inputs.js');
 const { ActionInputs: SkillInputs } = require('../../validate-agent-skills/src/action-inputs.js');
 const { SkillRuleSet } = require('../../validate-agent-skills/src/skill-rule-set.js');
-const { NEW_NAME_BY_ALIAS } = require('./aliases.js');
 const { PinPolicy } = require('../../pin-npm-dependencies/src/pin-policy.js');
 
 function read(relativePath) {
@@ -77,8 +76,7 @@ const INPUTS_BY_ACTION = {
 
 it('the inputs of every action are compared', () => {
   const root = path.join(__dirname, '..', '..');
-  const actions = fs.readdirSync(root)
-    .filter(folder => fs.existsSync(path.join(root, folder, 'action.yml')) && !(folder in NEW_NAME_BY_ALIAS));
+  const actions = fs.readdirSync(root).filter(folder => fs.existsSync(path.join(root, folder, 'action.yml')));
   assert.deepEqual(Object.keys(INPUTS_BY_ACTION).sort(), actions);
 });
 

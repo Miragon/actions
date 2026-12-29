@@ -76,7 +76,7 @@ GITHUB_WORKSPACE=<path to the repository> node validate-agent-skills/src/index.j
 2. Add the action to the matrix of the mutation tests in [`test.yml`](.github/workflows/test.yml), and at least one integration job with `uses: ./<action>` that is listed in the `needs` of `CI gate`.
 3. Add `docs/<action>/getting-started.md`, its sidebar in [`config.ts`](docs/.vitepress/config.ts) and a row in the tables of the [README](README.md) and the [docs overview](docs/index.md).
 
-[`test/guardrails/actions-complete.test.js`](test/guardrails/actions-complete.test.js) treats every root folder with an `action.yml` as an action and fails when one of these is missing. The old names in [`aliases.js`](test/guardrails/aliases.js) are the exception: their folders hold only an `action.yml` that warns and runs the code of the new name.
+[`test/guardrails/actions-complete.test.js`](test/guardrails/actions-complete.test.js) treats every root folder with an `action.yml` as an action and fails when one of these is missing.
 
 ## Repository layout
 

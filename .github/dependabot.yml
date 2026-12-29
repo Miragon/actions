@@ -50,7 +50,6 @@ updates:
     directories:
       - "/"
       - "/validate-agent-skills"
-      - "/validate-skills"
     schedule:
       interval: "weekly"
     cooldown:

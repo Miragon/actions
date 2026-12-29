@@ -294,70 +294,6 @@ jobs:
             typo
       - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
 
-  validate-plugins-alias-valid:
-    name: '[validate-plugins] alias: passes on a valid marketplace and plugin'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
-          echo '{"name":"m","owner":{"name":"o"},"metadata":{"description":"d"},"plugins":[{"name":"a","source":"./a","description":"d"}]}' > /tmp/proj/.claude-plugin/marketplace.json
-          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
-          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
-      - uses: ./validate-plugins
-        with:
-          root-path: /tmp/proj
-
-  validate-plugins-alias-invalid:
-    name: '[validate-plugins] alias: fails on an invalid plugin'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
-          echo '{"name":"m","owner":{"name":"o"},"metadata":{"description":"d"},"plugins":[{"name":"a","source":"./a","description":"d"}]}' > /tmp/proj/.claude-plugin/marketplace.json
-          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
-          mkdir -p /tmp/proj/b/.claude-plugin
-          echo '{"name":"b"}' > /tmp/proj/b/.claude-plugin/plugin.json
-          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
-      - id: check
-        uses: ./validate-plugins
-        continue-on-error: true
-        with:
-          root-path: /tmp/proj
-      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
-
-  validate-skills-alias-valid:
-    name: '[validate-skills] alias: passes with a warning for a long reference'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p fixture/a/references
-          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
-          seq 501 > fixture/a/references/long.md
-          git add fixture
-      - uses: ./validate-skills
-        with:
-          paths: fixture
-
-  validate-skills-alias-invalid:
-    name: '[validate-skills] alias: fails on an unexpected folder'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p fixture/a/references
-          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
-          mkdir fixture/a/junk && touch fixture/a/junk/file
-          git add fixture
-      - id: check
-        uses: ./validate-skills
-        continue-on-error: true
-        with:
-          paths: fixture
-      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
-
   ci-gate:
     name: CI gate
     if: always()
@@ -381,10 +317,6 @@ jobs:
       - validate-agent-skills-rules
       - validate-agent-skills-rule-off
       - validate-agent-skills-missing-path
-      - validate-plugins-alias-valid
-      - validate-plugins-alias-invalid
-      - validate-skills-alias-valid
-      - validate-skills-alias-invalid
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every needed job succeeded
