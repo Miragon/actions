@@ -16,7 +16,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/validate-agents-md@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
+      - uses: Miragon/actions/validate-agents-md@d6fa23c44e9ec42a949d73646c963928ccd88229 # v2.1.0
 ```
 
 The action needs no token and does not change the Node version of the job, so it can also be a step in an existing job. It checks the committed files in all folders and passes when there are none.
@@ -56,7 +56,7 @@ A personal `CLAUDE.local.md` that is not committed has the same effect, and no c
 Name the paths to skip as globs, one per line:
 
 ```yaml
-- uses: Miragon/actions/validate-agents-md@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
+- uses: Miragon/actions/validate-agents-md@d6fa23c44e9ec42a949d73646c963928ccd88229 # v2.1.0
   with:
     ignore: |
       templates/**
