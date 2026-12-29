@@ -36,7 +36,7 @@ updates:
           - "*"
 
   - package-ecosystem: "npm"
-    directory: "/validate-plugins"
+    directory: "/validate-claude-code-plugins"
     schedule:
       interval: "monthly"
     cooldown:
@@ -49,6 +49,7 @@ updates:
   - package-ecosystem: "github-actions"
     directories:
       - "/"
+      - "/validate-agent-skills"
       - "/validate-skills"
     schedule:
       interval: "weekly"

@@ -8,8 +8,8 @@ export default miragonDocs({
   githubStars: false,
   nav: [
     { text: "pin-npm-dependencies", link: "/pin-npm-dependencies/getting-started", activeMatch: "^/pin-npm-dependencies/" },
-    { text: "validate-plugins", link: "/validate-plugins/getting-started", activeMatch: "^/validate-plugins/" },
-    { text: "validate-skills", link: "/validate-skills/getting-started", activeMatch: "^/validate-skills/" },
+    { text: "validate-claude-code-plugins", link: "/validate-claude-code-plugins/getting-started", activeMatch: "^/validate-claude-code-plugins/" },
+    { text: "validate-agent-skills", link: "/validate-agent-skills/getting-started", activeMatch: "^/validate-agent-skills/" },
   ],
   sidebar: {
     "/pin-npm-dependencies/": [
@@ -37,11 +37,11 @@ export default miragonDocs({
         ],
       },
     ],
-    "/validate-plugins/": [
-      { text: "Start", items: [{ text: "Getting started", link: "/validate-plugins/getting-started" }] },
+    "/validate-claude-code-plugins/": [
+      { text: "Start", items: [{ text: "Getting started", link: "/validate-claude-code-plugins/getting-started" }] },
     ],
-    "/validate-skills/": [
-      { text: "Start", items: [{ text: "Getting started", link: "/validate-skills/getting-started" }] },
+    "/validate-agent-skills/": [
+      { text: "Start", items: [{ text: "Getting started", link: "/validate-agent-skills/getting-started" }] },
     ],
   },
 })

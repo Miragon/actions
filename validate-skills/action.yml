@@ -1,5 +1,5 @@
-name: 'Validate Agent Skills'
-description: 'Fails the build if an agent skill breaks a rule for its layout, frontmatter or length, and lists all findings at once.'
+name: 'Validate Agent Skills (old name)'
+description: 'Old name of validate-agent-skills. Fails the build if an agent skill breaks a rule for its layout, frontmatter or length, and lists all findings at once.'
 author: 'Miragon GmbH'
 
 branding:
@@ -27,6 +27,10 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Point to the new name
+      shell: bash
+      run: echo "::warning title=Renamed action::Miragon/actions/validate-skills is now Miragon/actions/validate-agent-skills. Change the name in your workflow, the old one will be removed."
+
     # GitHub runs JavaScript actions on Node 24 at most.
     - name: Set up the pinned Node
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -36,7 +40,7 @@ runs:
 
     - name: Validate every skill
       shell: bash
-      run: node "$ACTION_PATH/src/index.js"
+      run: node "$ACTION_PATH/../validate-agent-skills/src/index.js"
       env:
         ACTION_PATH: ${{ github.action_path }}
         INPUT_PATHS: ${{ inputs.paths }}

@@ -11,8 +11,8 @@ GitHub Actions we use in our own repositories. Each action has its own folder, a
 | Action | What it does | Docs |
 |---|---|---|
 | [`pin-npm-dependencies`](pin-npm-dependencies) | Fails the pull request when a `package.json` uses a version range, `latest` or a git branch instead of an exact version | [Getting started](https://miragon.github.io/actions/pin-npm-dependencies/getting-started) |
-| [`validate-plugins`](validate-plugins) | Fails the pull request when a Claude Code marketplace or one of its plugins is invalid, and lists all invalid ones at once | [Getting started](https://miragon.github.io/actions/validate-plugins/getting-started) |
-| [`validate-skills`](validate-skills) | Fails the pull request when an agent skill breaks a rule for its layout, frontmatter or length, with a configurable level per rule | [Getting started](https://miragon.github.io/actions/validate-skills/getting-started) |
+| [`validate-claude-code-plugins`](validate-claude-code-plugins) | Fails the pull request when a Claude Code marketplace or one of its plugins is invalid, and lists all invalid ones at once | [Getting started](https://miragon.github.io/actions/validate-claude-code-plugins/getting-started) |
+| [`validate-agent-skills`](validate-agent-skills) | Fails the pull request when an agent skill breaks a rule for its layout, frontmatter or length, with a configurable level per rule | [Getting started](https://miragon.github.io/actions/validate-agent-skills/getting-started) |
 
 ## Use an action
 

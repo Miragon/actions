@@ -1,0 +1,45 @@
+name: 'Validate Agent Skills'
+description: 'Fails the build if an agent skill breaks a rule for its layout, frontmatter or length, and lists all findings at once.'
+author: 'Miragon GmbH'
+
+branding:
+  icon: 'check-square'
+  color: 'blue'
+
+inputs:
+  paths:
+    description: 'Newline-separated list of folders to search for committed SKILL.md files, relative to the repository root.'
+    required: false
+    default: '.'
+  rules:
+    description: 'Newline-separated list of rules with another level than the default, such as "reference-length: error". Levels are error, warning and off.'
+    required: false
+    default: ''
+  max-skill-lines:
+    description: 'Most lines a SKILL.md may have, checked by the rule skill-length.'
+    required: false
+    default: '500'
+  max-reference-lines:
+    description: 'Most lines a Markdown file in references/ may have, checked by the rule reference-length.'
+    required: false
+    default: '500'
+
+runs:
+  using: composite
+  steps:
+    # GitHub runs JavaScript actions on Node 24 at most.
+    - name: Set up the pinned Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '26.15.1'
+        package-manager-cache: false
+
+    - name: Validate every skill
+      shell: bash
+      run: node "$ACTION_PATH/src/index.js"
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_RULES: ${{ inputs.rules }}
+        INPUT_MAX_SKILL_LINES: ${{ inputs.max-skill-lines }}
+        INPUT_MAX_REFERENCE_LINES: ${{ inputs.max-reference-lines }}

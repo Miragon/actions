@@ -1,0 +1,9 @@
+{
+  "name": "validate-claude-code-plugins",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The pinned Claude Code that the validate-claude-code-plugins action installs",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.352"
+  }
+}

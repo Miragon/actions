@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ActionInputs: PinInputs } = require('../../pin-npm-dependencies/src/action-inputs.js');
-const { ActionInputs: ValidateInputs } = require('../../validate-plugins/src/action-inputs.js');
-const { ActionInputs: SkillInputs } = require('../../validate-skills/src/action-inputs.js');
-const { SkillRuleSet } = require('../../validate-skills/src/skill-rule-set.js');
+const { ActionInputs: ValidateInputs } = require('../../validate-claude-code-plugins/src/action-inputs.js');
+const { ActionInputs: SkillInputs } = require('../../validate-agent-skills/src/action-inputs.js');
+const { SkillRuleSet } = require('../../validate-agent-skills/src/skill-rule-set.js');
+const { NEW_NAME_BY_ALIAS } = require('./aliases.js');
 const { PinPolicy } = require('../../pin-npm-dependencies/src/pin-policy.js');
 
 function read(relativePath) {
@@ -46,12 +47,12 @@ describe('docs/pin-npm-dependencies/reference/rules.md', () => {
   });
 });
 
-it('docs/validate-skills/getting-started.md lists every rule with its default level', () => {
+it('docs/validate-agent-skills/getting-started.md lists every rule with its default level', () => {
   const brokenSkill = { name: 'a', topLevelEntries: ['junk'], references: ['references/a.yml', 'references/b.md'], lineCountOf: () => 2 };
   const levelsInCode = new SkillRuleSet({ rules: [], maxSkillLines: 1, maxReferenceLines: 1 })
     .findingsIn(brokenSkill)
     .map(({ rule, level }) => [rule, level]);
-  const levelsInDocs = tableRowsBelow(read('docs/validate-skills/getting-started.md'), 'Rules')
+  const levelsInDocs = tableRowsBelow(read('docs/validate-agent-skills/getting-started.md'), 'Rules')
     .map(([rule, level]) => [codeSpansIn(rule)[0], codeSpansIn(level)[0]]);
   assert.deepEqual(Object.fromEntries(levelsInDocs), Object.fromEntries(levelsInCode));
 });
@@ -62,12 +63,12 @@ const INPUTS_BY_ACTION = {
     ActionInputs: PinInputs,
     variableOf: name => `INPUT_${name.toUpperCase()}`,
   },
-  'validate-plugins': {
+  'validate-claude-code-plugins': {
     page: 'getting-started.md',
     ActionInputs: ValidateInputs,
     variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
   },
-  'validate-skills': {
+  'validate-agent-skills': {
     page: 'getting-started.md',
     ActionInputs: SkillInputs,
     variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
@@ -76,7 +77,8 @@ const INPUTS_BY_ACTION = {
 
 it('the inputs of every action are compared', () => {
   const root = path.join(__dirname, '..', '..');
-  const actions = fs.readdirSync(root).filter(folder => fs.existsSync(path.join(root, folder, 'action.yml')));
+  const actions = fs.readdirSync(root)
+    .filter(folder => fs.existsSync(path.join(root, folder, 'action.yml')) && !(folder in NEW_NAME_BY_ALIAS));
   assert.deepEqual(Object.keys(INPUTS_BY_ACTION).sort(), actions);
 });
 
