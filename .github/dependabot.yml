@@ -6,6 +6,8 @@ updates:
       - "/docs"
     schedule:
       interval: "weekly"
+    labels:
+      - "dependencies"
     cooldown:
       default-days: 7
       semver-major-days: 14
@@ -39,6 +41,8 @@ updates:
     directory: "/validate-claude-code-plugins"
     schedule:
       interval: "monthly"
+    labels:
+      - "dependencies"
     cooldown:
       default-days: 7
     # A new Claude Code can validate more strictly. "fix" makes a release of it, so consumers get it as their own update.
@@ -52,6 +56,8 @@ updates:
       - "/validate-agent-skills"
     schedule:
       interval: "weekly"
+    labels:
+      - "dependencies"
     cooldown:
       default-days: 7
     groups:
