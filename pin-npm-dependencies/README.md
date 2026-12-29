@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Enforce pinned dependencies
-        uses: Miragon/actions/pin-npm-dependencies@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
+        uses: Miragon/actions/pin-npm-dependencies@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
 
       - run: npm ci
 ```

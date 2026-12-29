@@ -19,7 +19,7 @@ GitHub Actions we use in our own repositories. Each action has its own folder, a
 Reference the folder of the action and pin the commit of a [release](https://github.com/Miragon/actions/releases):
 
 ```yaml
-- uses: Miragon/actions/pin-npm-dependencies@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
+- uses: Miragon/actions/pin-npm-dependencies@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
 ```
 
 Dependabot and Renovate read the version comment and update both. A breaking change in one action raises the major version for all.
