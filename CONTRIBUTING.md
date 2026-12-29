@@ -68,10 +68,10 @@ GITHUB_WORKSPACE=<path to the repository> node validate-agent-skills/src/index.j
 
 ## Agent instructions
 
-Instructions for coding agents go into [`AGENTS.md`](AGENTS.md). `CLAUDE.md` only points to it, and `validate-agent-instructions` checks that in `test.yml`. To run the action on a local repository:
+Instructions for coding agents go into [`AGENTS.md`](AGENTS.md). `CLAUDE.md` only points to it, and `validate-agents-md` checks that in `test.yml`. To run the action on a local repository:
 
 ```sh
-GITHUB_WORKSPACE=<path to the repository> node validate-agent-instructions/src/index.js
+GITHUB_WORKSPACE=<path to the repository> node validate-agents-md/src/index.js
 ```
 
 The rules of the action rest on how Claude Code reads these files, described in its [docs on `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md). Nothing reports a change there, so compare the docs with this table from time to time:
@@ -82,11 +82,11 @@ The rules of the action rest on how Claude Code reads these files, described in 
 | `no-unread-agents-md` | Claude Code reads an `AGENTS.md` only without a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. |
 | `no-local-files` | `CLAUDE.local.md` is personal and also replaces `AGENTS.md`. `AGENTS.local.md` and `AGENTS.override.md` are not read. |
 
-When it changed, adapt the rules. In both cases, update the date in [`getting-started.md`](docs/validate-agent-instructions/getting-started.md#why-these-rules).
+When it changed, adapt the rules. In both cases, update the date in [`getting-started.md`](docs/validate-agents-md/getting-started.md#why-these-rules).
 
 ## Docs that follow the code
 
-[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-claude-code-plugins`](docs/validate-claude-code-plugins/getting-started.md), [`validate-agent-skills`](docs/validate-agent-skills/getting-started.md) and [`validate-agent-instructions`](docs/validate-agent-instructions/getting-started.md)) and `action.yml`, in the same pull request.
+[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-claude-code-plugins`](docs/validate-claude-code-plugins/getting-started.md), [`validate-agent-skills`](docs/validate-agent-skills/getting-started.md) and [`validate-agents-md`](docs/validate-agents-md/getting-started.md)) and `action.yml`, in the same pull request.
 
 ## Add an action
 

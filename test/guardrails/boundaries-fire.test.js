@@ -11,7 +11,7 @@ const DEPENDENCY_CRUISER = path.join(PROJECT_ROOT, 'node_modules', 'dependency-c
 const PIN = 'pin-npm-dependencies';
 const VALIDATE = 'validate-claude-code-plugins';
 const SKILLS = 'validate-agent-skills';
-const INSTRUCTIONS = 'validate-agent-instructions';
+const INSTRUCTIONS = 'validate-agents-md';
 
 const VIOLATIONS = [
   { rule: 'no-cycles', file: `${PIN}/src/pin-check.js`, imports: './index.js' },

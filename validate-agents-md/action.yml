@@ -1,4 +1,4 @@
-name: 'Validate Agent Instructions'
+name: 'Validate AGENTS.md'
 description: 'Fails the build if agent instructions live outside of AGENTS.md or Claude Code would not read an AGENTS.md, and lists all findings at once.'
 author: 'Miragon GmbH'
 

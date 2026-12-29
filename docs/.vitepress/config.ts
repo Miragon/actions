@@ -10,7 +10,7 @@ export default miragonDocs({
     { text: "pin-npm-dependencies", link: "/pin-npm-dependencies/getting-started", activeMatch: "^/pin-npm-dependencies/" },
     { text: "validate-claude-code-plugins", link: "/validate-claude-code-plugins/getting-started", activeMatch: "^/validate-claude-code-plugins/" },
     { text: "validate-agent-skills", link: "/validate-agent-skills/getting-started", activeMatch: "^/validate-agent-skills/" },
-    { text: "validate-agent-instructions", link: "/validate-agent-instructions/getting-started", activeMatch: "^/validate-agent-instructions/" },
+    { text: "validate-agents-md", link: "/validate-agents-md/getting-started", activeMatch: "^/validate-agents-md/" },
   ],
   sidebar: {
     "/pin-npm-dependencies/": [
@@ -44,8 +44,8 @@ export default miragonDocs({
     "/validate-agent-skills/": [
       { text: "Start", items: [{ text: "Getting started", link: "/validate-agent-skills/getting-started" }] },
     ],
-    "/validate-agent-instructions/": [
-      { text: "Start", items: [{ text: "Getting started", link: "/validate-agent-instructions/getting-started" }] },
+    "/validate-agents-md/": [
+      { text: "Start", items: [{ text: "Getting started", link: "/validate-agents-md/getting-started" }] },
     ],
   },
 })
