@@ -40,8 +40,8 @@ jobs:
       matrix:
         action:
           - pin-npm-dependencies
-          - validate-plugins
-          - validate-skills
+          - validate-claude-code-plugins
+          - validate-agent-skills
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -143,8 +143,159 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./pin-npm-dependencies
 
-  validate-plugins-valid:
-    name: '[validate-plugins] passes on a valid marketplace and plugin'
+  validate-claude-code-plugins-valid:
+    name: '[validate-claude-code-plugins] passes on a valid marketplace and plugin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{"name":"m","owner":{"name":"o"},"metadata":{"description":"d"},"plugins":[{"name":"a","source":"./a","description":"d"}]}' > /tmp/proj/.claude-plugin/marketplace.json
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - uses: ./validate-claude-code-plugins
+        with:
+          root-path: /tmp/proj
+
+  validate-claude-code-plugins-invalid-plugin:
+    name: '[validate-claude-code-plugins] fails on an invalid plugin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{"name":"m","owner":{"name":"o"},"metadata":{"description":"d"},"plugins":[{"name":"a","source":"./a","description":"d"}]}' > /tmp/proj/.claude-plugin/marketplace.json
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          mkdir -p /tmp/proj/b/.claude-plugin
+          echo '{"name":"b"}' > /tmp/proj/b/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - id: check
+        uses: ./validate-claude-code-plugins
+        continue-on-error: true
+        with:
+          root-path: /tmp/proj
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-claude-code-plugins-invalid-marketplace:
+    name: '[validate-claude-code-plugins] fails on an invalid marketplace'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{broken' > /tmp/proj/.claude-plugin/marketplace.json
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - id: check
+        uses: ./validate-claude-code-plugins
+        continue-on-error: true
+        with:
+          root-path: /tmp/proj
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-claude-code-plugins-missing-marketplace:
+    name: '[validate-claude-code-plugins] fails without a marketplace'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
+          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
+          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
+      - id: check
+        uses: ./validate-claude-code-plugins
+        continue-on-error: true
+        with:
+          root-path: /tmp/proj
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agent-skills-valid:
+    name: '[validate-agent-skills] passes with a warning for a long reference'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          seq 501 > fixture/a/references/long.md
+          git add fixture
+      - uses: ./validate-agent-skills
+        with:
+          paths: fixture
+
+  validate-agent-skills-invalid:
+    name: '[validate-agent-skills] fails on an unexpected folder'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          mkdir fixture/a/junk && touch fixture/a/junk/file
+          git add fixture
+      - id: check
+        uses: ./validate-agent-skills
+        continue-on-error: true
+        with:
+          paths: fixture
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agent-skills-rules:
+    name: '[validate-agent-skills] applies the levels of the rules input'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          seq 501 > fixture/a/references/long.md
+          mkdir fixture/a/junk && touch fixture/a/junk/file
+          git add fixture
+      - id: check
+        uses: ./validate-agent-skills
+        continue-on-error: true
+        with:
+          paths: fixture
+          rules: |
+            skill-structure: off
+            reference-length: error
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agent-skills-rule-off:
+    name: '[validate-agent-skills] passes when the broken rule is off'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          mkdir fixture/a/junk && touch fixture/a/junk/file
+          git add fixture
+      - uses: ./validate-agent-skills
+        with:
+          paths: fixture
+          rules: 'skill-structure: off'
+
+  validate-agent-skills-missing-path:
+    name: '[validate-agent-skills] fails on a path without a skill'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a/references
+          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
+          git add fixture
+      - id: check
+        uses: ./validate-agent-skills
+        continue-on-error: true
+        with:
+          paths: |
+            fixture
+            typo
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-plugins-alias-valid:
+    name: '[validate-plugins] alias: passes on a valid marketplace and plugin'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -157,8 +308,8 @@ jobs:
         with:
           root-path: /tmp/proj
 
-  validate-plugins-invalid-plugin:
-    name: '[validate-plugins] fails on an invalid plugin'
+  validate-plugins-alias-invalid:
+    name: '[validate-plugins] alias: fails on an invalid plugin'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -176,41 +327,8 @@ jobs:
           root-path: /tmp/proj
       - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
 
-  validate-plugins-invalid-marketplace:
-    name: '[validate-plugins] fails on an invalid marketplace'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
-          echo '{broken' > /tmp/proj/.claude-plugin/marketplace.json
-          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
-          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
-      - id: check
-        uses: ./validate-plugins
-        continue-on-error: true
-        with:
-          root-path: /tmp/proj
-      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
-
-  validate-plugins-missing-marketplace:
-    name: '[validate-plugins] fails without a marketplace'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p /tmp/proj/.claude-plugin /tmp/proj/a/.claude-plugin
-          echo '{"name":"a","version":"1.0.0","description":"d","author":{"name":"o"}}' > /tmp/proj/a/.claude-plugin/plugin.json
-          git -C /tmp/proj init --quiet && git -C /tmp/proj add --all
-      - id: check
-        uses: ./validate-plugins
-        continue-on-error: true
-        with:
-          root-path: /tmp/proj
-      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
-
-  validate-skills-valid:
-    name: '[validate-skills] passes with a warning for a long reference'
+  validate-skills-alias-valid:
+    name: '[validate-skills] alias: passes with a warning for a long reference'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -223,8 +341,8 @@ jobs:
         with:
           paths: fixture
 
-  validate-skills-invalid:
-    name: '[validate-skills] fails on an unexpected folder'
+  validate-skills-alias-invalid:
+    name: '[validate-skills] alias: fails on an unexpected folder'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -238,60 +356,6 @@ jobs:
         continue-on-error: true
         with:
           paths: fixture
-      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
-
-  validate-skills-rules:
-    name: '[validate-skills] applies the levels of the rules input'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p fixture/a/references
-          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
-          seq 501 > fixture/a/references/long.md
-          mkdir fixture/a/junk && touch fixture/a/junk/file
-          git add fixture
-      - id: check
-        uses: ./validate-skills
-        continue-on-error: true
-        with:
-          paths: fixture
-          rules: |
-            skill-structure: off
-            reference-length: error
-      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
-
-  validate-skills-rule-off:
-    name: '[validate-skills] passes when the broken rule is off'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p fixture/a/references
-          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
-          mkdir fixture/a/junk && touch fixture/a/junk/file
-          git add fixture
-      - uses: ./validate-skills
-        with:
-          paths: fixture
-          rules: 'skill-structure: off'
-
-  validate-skills-missing-path:
-    name: '[validate-skills] fails on a path without a skill'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          mkdir -p fixture/a/references
-          printf -- '---\nname: a\ndescription: d\n---\n' > fixture/a/SKILL.md
-          git add fixture
-      - id: check
-        uses: ./validate-skills
-        continue-on-error: true
-        with:
-          paths: |
-            fixture
-            typo
       - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
 
   ci-gate:
@@ -308,15 +372,19 @@ jobs:
       - pin-npm-dependencies-files-passes
       - pin-npm-dependencies-files-fails
       - pin-npm-dependencies-self-check
-      - validate-plugins-valid
-      - validate-plugins-invalid-plugin
-      - validate-plugins-invalid-marketplace
-      - validate-plugins-missing-marketplace
-      - validate-skills-valid
-      - validate-skills-invalid
-      - validate-skills-rules
-      - validate-skills-rule-off
-      - validate-skills-missing-path
+      - validate-claude-code-plugins-valid
+      - validate-claude-code-plugins-invalid-plugin
+      - validate-claude-code-plugins-invalid-marketplace
+      - validate-claude-code-plugins-missing-marketplace
+      - validate-agent-skills-valid
+      - validate-agent-skills-invalid
+      - validate-agent-skills-rules
+      - validate-agent-skills-rule-off
+      - validate-agent-skills-missing-path
+      - validate-plugins-alias-valid
+      - validate-plugins-alias-invalid
+      - validate-skills-alias-valid
+      - validate-skills-alias-invalid
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every needed job succeeded

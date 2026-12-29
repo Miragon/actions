@@ -9,8 +9,8 @@ const path = require('node:path');
 const PROJECT_ROOT = path.join(__dirname, '..', '..');
 const DEPENDENCY_CRUISER = path.join(PROJECT_ROOT, 'node_modules', 'dependency-cruiser', 'bin', 'dependency-cruiser.mjs');
 const PIN = 'pin-npm-dependencies';
-const VALIDATE = 'validate-plugins';
-const SKILLS = 'validate-skills';
+const VALIDATE = 'validate-claude-code-plugins';
+const SKILLS = 'validate-agent-skills';
 
 const VIOLATIONS = [
   { rule: 'no-cycles', file: `${PIN}/src/pin-check.js`, imports: './index.js' },

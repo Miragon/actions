@@ -3,6 +3,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { NEW_NAME_BY_ALIAS } = require('./aliases.js');
 
 const PROJECT_ROOT = path.join(__dirname, '..', '..');
 
@@ -26,7 +27,7 @@ function markdownFiles() {
   return ['README.md', ...actions.map(action => path.join(action, 'README.md')), ...pages];
 }
 
-const actions = fs.readdirSync(PROJECT_ROOT).filter(folder => exists(folder, 'action.yml'));
+const actions = fs.readdirSync(PROJECT_ROOT).filter(folder => exists(folder, 'action.yml') && !(folder in NEW_NAME_BY_ALIAS));
 const jobsById = Object.fromEntries(
   read('.github', 'workflows', 'test.yml')
     .split('\njobs:\n')[1]

@@ -50,25 +50,25 @@ New packages are dev dependencies only, pinned to an exact version and at least 
 
 ## The pinned Claude Code
 
-`validate-plugins` installs the Claude Code version in [`validate-plugins/package.json`](validate-plugins/package.json). Dependabot updates it once a month as `fix(deps)`, so each update becomes a release and reaches consumers as their own pull request. To run the action on a local repository:
+`validate-claude-code-plugins` installs the Claude Code version in [`validate-claude-code-plugins/package.json`](validate-claude-code-plugins/package.json). Dependabot updates it once a month as `fix(deps)`, so each update becomes a release and reaches consumers as their own pull request. To run the action on a local repository:
 
 ```sh
-npm ci --prefix validate-plugins --ignore-scripts
-node validate-plugins/node_modules/@anthropic-ai/claude-code/install.cjs
-GITHUB_WORKSPACE=<path to the repository> node validate-plugins/src/index.js
+npm ci --prefix validate-claude-code-plugins --ignore-scripts
+node validate-claude-code-plugins/node_modules/@anthropic-ai/claude-code/install.cjs
+GITHUB_WORKSPACE=<path to the repository> node validate-claude-code-plugins/src/index.js
 ```
 
 ## The pinned Node
 
-`validate-skills` sets up the Node version in [`validate-skills/action.yml`](validate-skills/action.yml), because GitHub runs JavaScript actions on Node 24 at most. No bot updates that version, so raise it by hand to a release that is at least 7 days old. To run the action on a local repository:
+`validate-agent-skills` sets up the Node version in [`validate-agent-skills/action.yml`](validate-agent-skills/action.yml), because GitHub runs JavaScript actions on Node 24 at most. No bot updates that version, so raise it by hand to a release that is at least 7 days old. To run the action on a local repository:
 
 ```sh
-GITHUB_WORKSPACE=<path to the repository> node validate-skills/src/index.js
+GITHUB_WORKSPACE=<path to the repository> node validate-agent-skills/src/index.js
 ```
 
 ## Docs that follow the code
 
-[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-plugins`](docs/validate-plugins/getting-started.md) and [`validate-skills`](docs/validate-skills/getting-started.md)) and `action.yml`, in the same pull request.
+[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-claude-code-plugins`](docs/validate-claude-code-plugins/getting-started.md) and [`validate-agent-skills`](docs/validate-agent-skills/getting-started.md)) and `action.yml`, in the same pull request.
 
 ## Add an action
 
@@ -76,7 +76,7 @@ GITHUB_WORKSPACE=<path to the repository> node validate-skills/src/index.js
 2. Add the action to the matrix of the mutation tests in [`test.yml`](.github/workflows/test.yml), and at least one integration job with `uses: ./<action>` that is listed in the `needs` of `CI gate`.
 3. Add `docs/<action>/getting-started.md`, its sidebar in [`config.ts`](docs/.vitepress/config.ts) and a row in the tables of the [README](README.md) and the [docs overview](docs/index.md).
 
-[`test/guardrails/actions-complete.test.js`](test/guardrails/actions-complete.test.js) treats every root folder with an `action.yml` as an action and fails when one of these is missing.
+[`test/guardrails/actions-complete.test.js`](test/guardrails/actions-complete.test.js) treats every root folder with an `action.yml` as an action and fails when one of these is missing. The old names in [`aliases.js`](test/guardrails/aliases.js) are the exception: their folders hold only an `action.yml` that warns and runs the code of the new name.
 
 ## Repository layout
 
