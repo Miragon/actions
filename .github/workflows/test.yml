@@ -42,6 +42,7 @@ jobs:
           - pin-npm-dependencies
           - validate-claude-code-plugins
           - validate-agent-skills
+          - validate-agents-md
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -294,6 +295,80 @@ jobs:
             typo
       - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
 
+  validate-agents-md-agents-md-only:
+    name: '[validate-agents-md] passes with AGENTS.md files only'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          git rm --quiet CLAUDE.md
+          mkdir -p fixture/a
+          echo '# Instructions' > fixture/a/AGENTS.md
+          git add fixture
+      - uses: ./validate-agents-md
+
+  validate-agents-md-own-content:
+    name: '[validate-agents-md] fails on a CLAUDE.md with its own content'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a
+          echo '# Instructions' | tee fixture/a/AGENTS.md > fixture/a/CLAUDE.md
+          git add fixture
+      - id: check
+        uses: ./validate-agents-md
+        continue-on-error: true
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agents-md-not-read:
+    name: '[validate-agents-md] fails on an AGENTS.md that Claude Code skips because of the CLAUDE.md in the root'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a
+          echo '# Instructions' > fixture/a/AGENTS.md
+          git add fixture
+      - id: check
+        uses: ./validate-agents-md
+        continue-on-error: true
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agents-md-local-file:
+    name: '[validate-agents-md] fails on a committed CLAUDE.local.md'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a
+          echo '# Mine' > fixture/a/CLAUDE.local.md
+          git add --force fixture
+      - id: check
+        uses: ./validate-agents-md
+        continue-on-error: true
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agents-md-ignore:
+    name: '[validate-agents-md] passes when the broken folder is ignored'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a
+          echo '# Instructions' > fixture/a/CLAUDE.md
+          git add fixture
+      - uses: ./validate-agents-md
+        with:
+          ignore: fixture/**
+
+  validate-agents-md-self-check:
+    name: '[validate-agents-md] self-check: passes on this repository'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./validate-agents-md
+
   ci-gate:
     name: CI gate
     if: always()
@@ -317,6 +392,12 @@ jobs:
       - validate-agent-skills-rules
       - validate-agent-skills-rule-off
       - validate-agent-skills-missing-path
+      - validate-agents-md-agents-md-only
+      - validate-agents-md-own-content
+      - validate-agents-md-not-read
+      - validate-agents-md-local-file
+      - validate-agents-md-ignore
+      - validate-agents-md-self-check
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every needed job succeeded

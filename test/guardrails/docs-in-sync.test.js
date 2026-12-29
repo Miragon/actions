@@ -7,6 +7,7 @@ const { ActionInputs: PinInputs } = require('../../pin-npm-dependencies/src/acti
 const { ActionInputs: ValidateInputs } = require('../../validate-claude-code-plugins/src/action-inputs.js');
 const { ActionInputs: SkillInputs } = require('../../validate-agent-skills/src/action-inputs.js');
 const { SkillRuleSet } = require('../../validate-agent-skills/src/skill-rule-set.js');
+const { ActionInputs: InstructionInputs } = require('../../validate-agents-md/src/action-inputs.js');
 const { PinPolicy } = require('../../pin-npm-dependencies/src/pin-policy.js');
 
 function read(relativePath) {
@@ -56,6 +57,14 @@ it('docs/validate-agent-skills/getting-started.md lists every rule with its defa
   assert.deepEqual(Object.fromEntries(levelsInDocs), Object.fromEntries(levelsInCode));
 });
 
+it('docs/validate-agents-md/getting-started.md lists every rule', () => {
+  const rulesInCode = fs.readdirSync(path.join(__dirname, '..', '..', 'validate-agents-md', 'src'))
+    .filter(file => file.endsWith('-rule.js'))
+    .map(file => file.replace('-rule.js', ''));
+  const rulesInDocs = tableRowsBelow(read('docs/validate-agents-md/getting-started.md'), 'Rules').map(([rule]) => codeSpansIn(rule)[0]);
+  assert.deepEqual(rulesInDocs.sort(), rulesInCode.sort());
+});
+
 const INPUTS_BY_ACTION = {
   'pin-npm-dependencies': {
     page: 'reference/inputs.md',
@@ -71,6 +80,11 @@ const INPUTS_BY_ACTION = {
     page: 'getting-started.md',
     ActionInputs: SkillInputs,
     variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
+  },
+  'validate-agents-md': {
+    page: 'getting-started.md',
+    ActionInputs: InstructionInputs,
+    variableOf: name => `INPUT_${name.toUpperCase()}`,
   },
 };
 

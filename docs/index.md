@@ -15,6 +15,7 @@ GitHub Actions we use in our own repositories. Each action has its own folder, a
 | [`pin-npm-dependencies`](./pin-npm-dependencies/getting-started.md) | Fails the pull request when a `package.json` uses a version range, `latest` or a git branch instead of an exact version. |
 | [`validate-claude-code-plugins`](./validate-claude-code-plugins/getting-started.md) | Fails the pull request when a Claude Code marketplace or one of its plugins is invalid, and lists all invalid ones at once. |
 | [`validate-agent-skills`](./validate-agent-skills/getting-started.md) | Fails the pull request when an agent skill breaks a rule for its layout, frontmatter or length, with a configurable level per rule. |
+| [`validate-agents-md`](./validate-agents-md/getting-started.md) | Fails the pull request when agent instructions live outside of `AGENTS.md`, or when Claude Code would not read an `AGENTS.md`. |
 
 ## Use an action
 

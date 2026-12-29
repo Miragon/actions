@@ -1,0 +1,17 @@
+name: 'Validate AGENTS.md'
+description: 'Fails the build if agent instructions live outside of AGENTS.md or Claude Code would not read an AGENTS.md, and lists all findings at once.'
+author: 'Miragon GmbH'
+
+branding:
+  icon: 'file-text'
+  color: 'blue'
+
+inputs:
+  ignore:
+    description: 'Newline-separated list of globs for paths to skip, relative to the repository root, such as "templates/**".'
+    required: false
+    default: ''
+
+runs:
+  using: node24
+  main: src/index.js
