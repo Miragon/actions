@@ -1,10 +1,16 @@
 'use strict';
-const { Harness } = require('./harness.js');
+const { AgentsMdIsReadRule } = require('./agents-md-is-read-rule.js');
 const { InputError } = require('./input-error.js');
 const { InstructionFolder } = require('./instruction-folder.js');
 const { InstructionLocator } = require('./instruction-locator.js');
 const { InstructionReport } = require('./instruction-report.js');
-const { InstructionRuleSet } = require('./instruction-rule-set.js');
+const { NoLocalFilesRule } = require('./no-local-files-rule.js');
+const { ReferenceOnlyRule } = require('./reference-only-rule.js');
+
+// The rules follow how Claude Code reads these files: https://code.claude.com/docs/en/memory#agents-md
+// Another agent tool, such as Gemini CLI with its GEMINI.md, would need a Harness class here that brings its own file names and rules.
+const FILE_NAMES = ['AGENTS.md', 'CLAUDE.md', ...NoLocalFilesRule.fileNames];
+const RULES = [new ReferenceOnlyRule(), new AgentsMdIsReadRule(), new NoLocalFilesRule()];
 
 class InstructionsCheck {
   #inputs;
@@ -23,15 +29,18 @@ class InstructionsCheck {
   }
 
   #check() {
-    const { workspace: root, ignore, rules } = this.#inputs;
-    const harnesses = Harness.selectedBy(this.#inputs.harnesses);
-    const ruleSet = new InstructionRuleSet({ harnesses, rules });
-    const fileNames = ['AGENTS.md', ...harnesses.map(({ fileName }) => fileName)];
     const report = new InstructionReport();
-    for (const { folder, files } of new InstructionLocator(root).locate({ fileNames, ignore })) {
-      report.add(folder, ruleSet.findingsIn(new InstructionFolder({ root, folder, files })));
+    for (const folder of this.#folders()) {
+      report.add(folder.folder, RULES.flatMap(rule => rule.violationsIn(folder).map(violation => ({ rule: rule.name, ...violation }))));
     }
     return report;
+  }
+
+  #folders() {
+    const { workspace: root, ignore } = this.#inputs;
+    const located = new InstructionLocator(root).locate({ fileNames: FILE_NAMES, ignore });
+    const claudeMdFolders = located.filter(({ files }) => files.some(({ name }) => name === 'CLAUDE.md')).map(({ folder }) => folder);
+    return located.map(({ folder, files }) => new InstructionFolder({ root, folder, files, claudeMdFolders }));
   }
 }
 

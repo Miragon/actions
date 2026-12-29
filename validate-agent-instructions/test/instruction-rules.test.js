@@ -1,32 +1,30 @@
 'use strict';
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { ReferenceExistsRule } = require('../src/reference-exists-rule.js');
+const { AgentsMdIsReadRule } = require('../src/agents-md-is-read-rule.js');
+const { NoLocalFilesRule } = require('../src/no-local-files-rule.js');
 const { ReferenceOnlyRule } = require('../src/reference-only-rule.js');
-const { SourceExistsRule } = require('../src/source-exists-rule.js');
 
-const HARNESSES = [{ fileName: 'CLAUDE.md' }, { fileName: 'GEMINI.md' }];
-
-function folderWith(files, { pure = [], symlinks = [] } = {}) {
+function folderWith(files, { symlinks = [], ...properties } = {}) {
   return {
     has: file => files.includes(file),
     isSymlink: file => symlinks.includes(file),
-    isPureReference: ({ fileName }) => pure.includes(fileName),
     pathOf: file => `app/${file}`,
+    ...properties,
   };
 }
 
 describe('ReferenceOnlyRule', () => {
-  const rule = new ReferenceOnlyRule(HARNESSES);
+  const rule = new ReferenceOnlyRule();
 
-  it('accepts pure references and missing files', () => {
-    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md', 'CLAUDE.md'], { pure: ['CLAUDE.md'] })), []);
+  it('accepts a pure reference next to an AGENTS.md, and no CLAUDE.md', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md', 'CLAUDE.md'], { hasPureReference: true })), []);
+    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md'])), []);
   });
 
-  it('reports the file of every harness with its own content', () => {
-    assert.deepEqual(rule.violationsIn(folderWith(['CLAUDE.md', 'GEMINI.md'])), [
+  it('reports other content', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['CLAUDE.md'], { hasPureReference: false })), [
       { file: 'app/CLAUDE.md', message: 'must contain only "@AGENTS.md". Move the content to app/AGENTS.md.' },
-      { file: 'app/GEMINI.md', message: 'must contain only "@AGENTS.md". Move the content to app/AGENTS.md.' },
     ]);
   });
 
@@ -35,33 +33,41 @@ describe('ReferenceOnlyRule', () => {
       { file: 'app/CLAUDE.md', message: 'is a symlink. Replace it with a file that contains only "@AGENTS.md".' },
     ]);
   });
-});
 
-describe('SourceExistsRule', () => {
-  const rule = new SourceExistsRule(HARNESSES);
-
-  it('accepts a folder with an AGENTS.md', () => {
-    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md', 'CLAUDE.md'])), []);
-  });
-
-  it('reports every harness file without an AGENTS.md', () => {
-    assert.deepEqual(rule.violationsIn(folderWith(['GEMINI.md'])), [
-      { file: 'app/GEMINI.md', message: 'has no AGENTS.md next to it. Add the instructions as app/AGENTS.md.' },
+  it('reports a reference without an AGENTS.md', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['CLAUDE.md'], { hasPureReference: true })), [
+      { file: 'app/CLAUDE.md', message: 'points to a missing file. Add app/AGENTS.md or remove this file.' },
     ]);
   });
 });
 
-describe('ReferenceExistsRule', () => {
-  const rule = new ReferenceExistsRule(HARNESSES);
+describe('AgentsMdIsReadRule', () => {
+  const rule = new AgentsMdIsReadRule();
 
-  it('accepts a folder with the file of every harness, or without an AGENTS.md', () => {
-    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md', 'CLAUDE.md', 'GEMINI.md'])), []);
-    assert.deepEqual(rule.violationsIn(folderWith(['CLAUDE.md'])), []);
+  it('accepts an AGENTS.md that Claude Code reads, and a folder without one', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md'])), []);
+    assert.deepEqual(rule.violationsIn(folderWith(['CLAUDE.local.md'], { claudeMdReadInstead: 'CLAUDE.md' })), []);
   });
 
-  it('reports every missing harness file at the AGENTS.md', () => {
-    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md', 'CLAUDE.md'])), [
-      { file: 'app/AGENTS.md', message: 'has no GEMINI.md next to it. Add app/GEMINI.md that contains only "@AGENTS.md".' },
+  it('reports an AGENTS.md that Claude Code skips', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md'], { claudeMdReadInstead: 'CLAUDE.md' })), [
+      { file: 'app/AGENTS.md', message: 'is not read by Claude Code, because it reads CLAUDE.md instead. Add app/CLAUDE.md that contains only "@AGENTS.md".' },
+    ]);
+  });
+});
+
+describe('NoLocalFilesRule', () => {
+  const rule = new NoLocalFilesRule();
+
+  it('accepts shared files', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md', 'CLAUDE.md'])), []);
+  });
+
+  it('reports every local file', () => {
+    assert.deepEqual(rule.violationsIn(folderWith(['CLAUDE.local.md', 'AGENTS.local.md', 'AGENTS.override.md'])), [
+      { file: 'app/CLAUDE.local.md', message: 'must not be committed. Move shared instructions to app/AGENTS.md and add CLAUDE.local.md to .gitignore.' },
+      { file: 'app/AGENTS.local.md', message: 'must not be committed. Move shared instructions to app/AGENTS.md and add AGENTS.local.md to .gitignore.' },
+      { file: 'app/AGENTS.override.md', message: 'must not be committed. Move shared instructions to app/AGENTS.md and add AGENTS.override.md to .gitignore.' },
     ]);
   });
 });

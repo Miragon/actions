@@ -35,7 +35,7 @@ const VIOLATIONS = [
   { rule: 'locator-knows-only-the-input-error', file: `${SKILLS}/src/skill-locator.js`, imports: './skill-report.js' },
   { rule: 'actions-stand-alone', file: `${SKILLS}/src/skills-check.js`, imports: `../../${PIN}/src/index.js` },
   { rule: 'leaf-modules-stand-alone', file: `${INSTRUCTIONS}/src/instruction-report.js`, imports: './input-error.js' },
-  { rule: 'locator-knows-only-the-input-error', file: `${INSTRUCTIONS}/src/instruction-locator.js`, imports: './harness.js' },
+  { rule: 'locator-knows-only-the-input-error', file: `${INSTRUCTIONS}/src/instruction-locator.js`, imports: './instruction-report.js' },
   { rule: 'actions-stand-alone', file: `${INSTRUCTIONS}/src/instructions-check.js`, imports: `../../${PIN}/src/index.js` },
 ];
 

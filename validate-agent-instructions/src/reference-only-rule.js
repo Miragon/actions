@@ -2,21 +2,18 @@
 
 class ReferenceOnlyRule {
   name = 'reference-only';
-  #harnesses;
-
-  constructor(harnesses) {
-    this.#harnesses = harnesses;
-  }
 
   violationsIn(folder) {
-    return this.#harnesses
-      .filter(harness => folder.has(harness.fileName) && !folder.isPureReference(harness))
-      .map(({ fileName }) => ({ file: folder.pathOf(fileName), message: ReferenceOnlyRule.#messageFor(folder, fileName) }));
+    if (!folder.has('CLAUDE.md')) return [];
+    return ReferenceOnlyRule.#problemsOf(folder).map(message => ({ file: folder.pathOf('CLAUDE.md'), message }));
   }
 
-  static #messageFor(folder, fileName) {
-    if (folder.isSymlink(fileName)) return 'is a symlink. Replace it with a file that contains only "@AGENTS.md".';
-    return `must contain only "@AGENTS.md". Move the content to ${folder.pathOf('AGENTS.md')}.`;
+  static #problemsOf(folder) {
+    const source = folder.pathOf('AGENTS.md');
+    if (folder.isSymlink('CLAUDE.md')) return ['is a symlink. Replace it with a file that contains only "@AGENTS.md".'];
+    if (!folder.hasPureReference) return [`must contain only "@AGENTS.md". Move the content to ${source}.`];
+    if (!folder.has('AGENTS.md')) return [`points to a missing file. Add ${source} or remove this file.`];
+    return [];
   }
 }
 

@@ -74,6 +74,16 @@ Instructions for coding agents go into [`AGENTS.md`](AGENTS.md). `CLAUDE.md` onl
 GITHUB_WORKSPACE=<path to the repository> node validate-agent-instructions/src/index.js
 ```
 
+The rules of the action rest on how Claude Code reads these files, described in its [docs on `AGENTS.md`](https://code.claude.com/docs/en/memory#agents-md). Nothing reports a change there, so compare the docs with this table from time to time:
+
+| Rule | Behaviour it rests on |
+|---|---|
+| `reference-only` | A `CLAUDE.md` imports a file with `@AGENTS.md`. |
+| `agents-md-is-read` | Claude Code reads an `AGENTS.md` only without a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. |
+| `no-local-files` | `CLAUDE.local.md` is personal and also replaces `AGENTS.md`. `AGENTS.local.md` and `AGENTS.override.md` are not read. |
+
+When it changed, adapt the rules. In both cases, update the date in [`getting-started.md`](docs/validate-agent-instructions/getting-started.md#why-these-rules).
+
 ## Docs that follow the code
 
 [`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-claude-code-plugins`](docs/validate-claude-code-plugins/getting-started.md), [`validate-agent-skills`](docs/validate-agent-skills/getting-started.md) and [`validate-agent-instructions`](docs/validate-agent-instructions/getting-started.md)) and `action.yml`, in the same pull request.

@@ -1,6 +1,6 @@
 # Getting started
 
-Keep the instructions for coding agents in `AGENTS.md` only. When a `CLAUDE.md` carries its own content, the two drift apart and agents get different instructions depending on the tool.
+Keep the instructions for coding agents in `AGENTS.md` only, and make sure that Claude Code reads every one of them.
 
 **Requirements:** a runner with git, such as `ubuntu-latest`.
 
@@ -19,51 +19,48 @@ jobs:
       - uses: Miragon/actions/validate-agent-instructions@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
 ```
 
-The action needs no token and does not change the Node version of the job, so it can also be a step in an existing job. It checks the committed files in all folders. `CLAUDE.local.md` does not count.
+The action needs no token and does not change the Node version of the job, so it can also be a step in an existing job. It checks the committed files in all folders and passes when there are none.
 
-## Fix findings
+## Rules
 
-Move the content of the `CLAUDE.md` to an `AGENTS.md` in the same folder. The `CLAUDE.md` then holds one line:
+| Rule | What it checks |
+|---|---|
+| `reference-only` | A `CLAUDE.md` is optional. When there is one, it contains exactly `@AGENTS.md`, is no symlink and has an `AGENTS.md` next to it. |
+| `agents-md-is-read` | An `AGENTS.md` has a `CLAUDE.md` next to it when there is one in a folder above. The same holds next to a `.claude/CLAUDE.md`. |
+| `no-local-files` | `CLAUDE.local.md`, `AGENTS.local.md` and `AGENTS.override.md` are not committed. |
+
+Every finding fails the step and shows up as an annotation on the pull request.
+
+So a repository has two valid setups: only `AGENTS.md` files, or a `CLAUDE.md` next to each `AGENTS.md` with this one line:
 
 ```md
 @AGENTS.md
 ```
 
-## Rules
+## Why these rules
 
-| Rule | Default level | What it checks |
-|---|---|---|
-| `reference-only` | `error` | The `CLAUDE.md` contains exactly `@AGENTS.md`. A symlink or another path, such as `@../AGENTS.md`, is a finding. |
-| `source-exists` | `error` | An `AGENTS.md` lies next to every `CLAUDE.md`. |
-| `reference-exists` | `warning` | A `CLAUDE.md` lies next to every `AGENTS.md`. |
+By default, Claude Code reads an `AGENTS.md` only when there is no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. One `CLAUDE.md` in the root therefore hides the `AGENTS.md` files in all folders below, unless each has its own reference. The [Claude Code docs](https://code.claude.com/docs/en/memory#agents-md) describe the details. Last checked on 2026-12-29, with Claude Code 2.1.358.
 
-An `error` fails the step. A `warning` only shows up as an annotation on the pull request. With `gemini` in `harnesses`, the same rules hold for `GEMINI.md`.
+A personal `CLAUDE.local.md` that is not committed has the same effect, and no check in CI can see it. If you use one in a repository without `CLAUDE.md` files, set **Project instructions** to `claude-md-and-agents-md` in `/config`.
 
-## Change the checks for a repository
+## Skip folders
 
-Name the agent tools, the paths to skip and the rules that need another level, one per line. The levels are `error`, `warning` and `off`:
+Name the paths to skip as globs, one per line:
 
 ```yaml
 - uses: Miragon/actions/validate-agent-instructions@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
   with:
-    harnesses: |
-      claude
-      gemini
     ignore: |
       templates/**
       **/fixtures/**
-    rules: |
-      reference-exists: off
 ```
 
-An ignored file counts as missing, so ignore the whole folder and not only its `CLAUDE.md`.
+An ignored file counts as missing, so ignore the whole folder and not only one of its files.
 
 ## Inputs
 
 | Input | Default | What it does |
 |---|---|---|
-| `harnesses` | `'claude'` | Agent tools whose instruction file may only point to `AGENTS.md`, one per line: `claude` (`CLAUDE.md`) and `gemini` (`GEMINI.md`). Tools that read `AGENTS.md` themselves need no entry. |
 | `ignore` | `''` | Globs for paths to skip, relative to the repository root, one per line. |
-| `rules` | `''` | Rules with another level than the default, one `<rule>: <level>` per line. |
 
 The action has no outputs. Read the result from the status of the step.

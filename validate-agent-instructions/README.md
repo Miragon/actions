@@ -1,6 +1,6 @@
 # validate-agent-instructions
 
-A GitHub Action that checks that `AGENTS.md` is the only source of agent instructions and every `CLAUDE.md` only points to it, and lists all findings at once.
+A GitHub Action that checks that `AGENTS.md` is the only source of agent instructions and that Claude Code reads every one of them. It lists all findings at once.
 
 ## Install
 
@@ -17,6 +17,6 @@ jobs:
       - uses: Miragon/actions/validate-agent-instructions@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
 ```
 
-It needs no token and does not change the Node version of the job. [Getting started](https://miragon.github.io/actions/validate-agent-instructions/getting-started) explains the rules, how to change their level per repository and the inputs.
+It needs no token and does not change the Node version of the job. [Getting started](https://miragon.github.io/actions/validate-agent-instructions/getting-started) explains the rules, how to fix findings and how to skip folders.
 
 The [overview of all actions](../README.md) has the links for help, security and contributing.
