@@ -66,9 +66,17 @@ GITHUB_WORKSPACE=<path to the repository> node validate-claude-code-plugins/src/
 GITHUB_WORKSPACE=<path to the repository> node validate-agent-skills/src/index.js
 ```
 
+## Agent instructions
+
+Instructions for coding agents go into [`AGENTS.md`](AGENTS.md). `CLAUDE.md` only points to it, and `validate-agent-instructions` checks that in `test.yml`. To run the action on a local repository:
+
+```sh
+GITHUB_WORKSPACE=<path to the repository> node validate-agent-instructions/src/index.js
+```
+
 ## Docs that follow the code
 
-[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-claude-code-plugins`](docs/validate-claude-code-plugins/getting-started.md) and [`validate-agent-skills`](docs/validate-agent-skills/getting-started.md)) and `action.yml`, in the same pull request.
+[`test/guardrails/docs-in-sync.test.js`](test/guardrails/docs-in-sync.test.js) compares the docs with the code. When you change a rule or an input, update [`rules.md`](docs/pin-npm-dependencies/reference/rules.md), or the page with the inputs ([`inputs.md`](docs/pin-npm-dependencies/reference/inputs.md), `getting-started.md` of [`validate-claude-code-plugins`](docs/validate-claude-code-plugins/getting-started.md), [`validate-agent-skills`](docs/validate-agent-skills/getting-started.md) and [`validate-agent-instructions`](docs/validate-agent-instructions/getting-started.md)) and `action.yml`, in the same pull request.
 
 ## Add an action
 

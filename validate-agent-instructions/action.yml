@@ -1,0 +1,25 @@
+name: 'Validate Agent Instructions'
+description: 'Fails the build if a CLAUDE.md or GEMINI.md holds more than a reference to the AGENTS.md next to it, and lists all findings at once.'
+author: 'Miragon GmbH'
+
+branding:
+  icon: 'file-text'
+  color: 'blue'
+
+inputs:
+  harnesses:
+    description: 'Newline-separated list of agent tools whose instruction file may only point to AGENTS.md: claude (CLAUDE.md) and gemini (GEMINI.md).'
+    required: false
+    default: 'claude'
+  ignore:
+    description: 'Newline-separated list of globs for paths to skip, relative to the repository root, such as "templates/**".'
+    required: false
+    default: ''
+  rules:
+    description: 'Newline-separated list of rules with another level than the default, such as "reference-exists: off". Levels are error, warning and off.'
+    required: false
+    default: ''
+
+runs:
+  using: node24
+  main: src/index.js

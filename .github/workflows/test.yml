@@ -42,6 +42,7 @@ jobs:
           - pin-npm-dependencies
           - validate-claude-code-plugins
           - validate-agent-skills
+          - validate-agent-instructions
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -294,6 +295,70 @@ jobs:
             typo
       - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
 
+  validate-agent-instructions-valid:
+    name: '[validate-agent-instructions] passes with a warning for a missing CLAUDE.md'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a fixture/b
+          echo '# Instructions' | tee fixture/a/AGENTS.md > fixture/b/AGENTS.md
+          echo '@AGENTS.md' > fixture/a/CLAUDE.md
+          git add fixture
+      - uses: ./validate-agent-instructions
+
+  validate-agent-instructions-invalid:
+    name: '[validate-agent-instructions] fails on a CLAUDE.md with its own content'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a
+          echo '# Instructions' | tee fixture/a/AGENTS.md > fixture/a/CLAUDE.md
+          git add fixture
+      - id: check
+        uses: ./validate-agent-instructions
+        continue-on-error: true
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agent-instructions-ignore-and-rules:
+    name: '[validate-agent-instructions] passes when the broken folder is ignored and the broken rule is off'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a fixture/b
+          echo '# Instructions' > fixture/a/CLAUDE.md
+          echo '@AGENTS.md' > fixture/b/CLAUDE.md
+          git add fixture
+      - uses: ./validate-agent-instructions
+        with:
+          ignore: fixture/a/**
+          rules: 'source-exists: off'
+
+  validate-agent-instructions-gemini:
+    name: '[validate-agent-instructions] fails on a GEMINI.md with its own content'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          mkdir -p fixture/a
+          echo '# Instructions' | tee fixture/a/AGENTS.md > fixture/a/GEMINI.md
+          git add fixture
+      - id: check
+        uses: ./validate-agent-instructions
+        continue-on-error: true
+        with:
+          harnesses: gemini
+      - run: '[ "${{ steps.check.outcome }}" = "failure" ] || (echo "Expected failure, got ${{ steps.check.outcome }}" && exit 1)'
+
+  validate-agent-instructions-self-check:
+    name: '[validate-agent-instructions] self-check: passes on this repository'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./validate-agent-instructions
+
   ci-gate:
     name: CI gate
     if: always()
@@ -317,6 +382,11 @@ jobs:
       - validate-agent-skills-rules
       - validate-agent-skills-rule-off
       - validate-agent-skills-missing-path
+      - validate-agent-instructions-valid
+      - validate-agent-instructions-invalid
+      - validate-agent-instructions-ignore-and-rules
+      - validate-agent-instructions-gemini
+      - validate-agent-instructions-self-check
     runs-on: ubuntu-latest
     steps:
       - name: Fail unless every needed job succeeded

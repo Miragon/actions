@@ -7,6 +7,8 @@ const { ActionInputs: PinInputs } = require('../../pin-npm-dependencies/src/acti
 const { ActionInputs: ValidateInputs } = require('../../validate-claude-code-plugins/src/action-inputs.js');
 const { ActionInputs: SkillInputs } = require('../../validate-agent-skills/src/action-inputs.js');
 const { SkillRuleSet } = require('../../validate-agent-skills/src/skill-rule-set.js');
+const { ActionInputs: InstructionInputs } = require('../../validate-agent-instructions/src/action-inputs.js');
+const { InstructionRuleSet } = require('../../validate-agent-instructions/src/instruction-rule-set.js');
 const { PinPolicy } = require('../../pin-npm-dependencies/src/pin-policy.js');
 
 function read(relativePath) {
@@ -46,14 +48,26 @@ describe('docs/pin-npm-dependencies/reference/rules.md', () => {
   });
 });
 
+function levelsInDocsOf(action) {
+  const rows = tableRowsBelow(read(`docs/${action}/getting-started.md`), 'Rules');
+  return Object.fromEntries(rows.map(([rule, level]) => [codeSpansIn(rule)[0], codeSpansIn(level)[0]]));
+}
+
 it('docs/validate-agent-skills/getting-started.md lists every rule with its default level', () => {
   const brokenSkill = { name: 'a', topLevelEntries: ['junk'], references: ['references/a.yml', 'references/b.md'], lineCountOf: () => 2 };
   const levelsInCode = new SkillRuleSet({ rules: [], maxSkillLines: 1, maxReferenceLines: 1 })
     .findingsIn(brokenSkill)
     .map(({ rule, level }) => [rule, level]);
-  const levelsInDocs = tableRowsBelow(read('docs/validate-agent-skills/getting-started.md'), 'Rules')
-    .map(([rule, level]) => [codeSpansIn(rule)[0], codeSpansIn(level)[0]]);
-  assert.deepEqual(Object.fromEntries(levelsInDocs), Object.fromEntries(levelsInCode));
+  assert.deepEqual(levelsInDocsOf('validate-agent-skills'), Object.fromEntries(levelsInCode));
+});
+
+it('docs/validate-agent-instructions/getting-started.md lists every rule with its default level', () => {
+  const folderWith = file => ({ has: name => name === file, isSymlink: () => false, isPureReference: () => false, pathOf: name => name });
+  const ruleSet = new InstructionRuleSet({ harnesses: [{ fileName: 'CLAUDE.md' }], rules: [] });
+  const levelsInCode = ['AGENTS.md', 'CLAUDE.md']
+    .flatMap(file => ruleSet.findingsIn(folderWith(file)))
+    .map(({ rule, level }) => [rule, level]);
+  assert.deepEqual(levelsInDocsOf('validate-agent-instructions'), Object.fromEntries(levelsInCode));
 });
 
 const INPUTS_BY_ACTION = {
@@ -71,6 +85,11 @@ const INPUTS_BY_ACTION = {
     page: 'getting-started.md',
     ActionInputs: SkillInputs,
     variableOf: name => `INPUT_${name.toUpperCase().replaceAll('-', '_')}`,
+  },
+  'validate-agent-instructions': {
+    page: 'getting-started.md',
+    ActionInputs: InstructionInputs,
+    variableOf: name => `INPUT_${name.toUpperCase()}`,
   },
 };
 
