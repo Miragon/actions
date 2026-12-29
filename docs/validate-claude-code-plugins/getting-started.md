@@ -16,7 +16,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/validate-claude-code-plugins@3d4ac302e8730db19da5bc79602128532cf6e668 # v1.2.1
+      - uses: Miragon/actions/validate-claude-code-plugins@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
 ```
 
 The action installs a pinned version of Claude Code, so a new Claude Code release never fails an unrelated pull request. An update of it arrives as a new version of this action. It needs no token, no Claude login and no API key.
