@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.0.0](https://github.com/Miragon/actions/compare/v1.3.0...v2.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* The old names of the validate actions are removed. Change the name in your workflow together with the version. Inputs and checks stay the same. `validate-skills` is now `validate-agent-skills`, and `validate-plugins` is now `validate-claude-code-plugins`.
+
+### Features
+
+* remove the old names of the validate actions ([#29](https://github.com/Miragon/actions/issues/29)) ([7dd6baf](https://github.com/Miragon/actions/commit/7dd6baf526f0849b41777b358d5d391e0a1c1a56))
+
+
+### Bug Fixes
+
+* **deps-dev:** bump the npm-minor-patch group across 1 directory with 3 updates ([#26](https://github.com/Miragon/actions/issues/26)) ([4c8c7c6](https://github.com/Miragon/actions/commit/4c8c7c6e62594f95f689f062c02d1198f20cf0aa))
+* **deps:** bump @anthropic-ai/claude-code ([#24](https://github.com/Miragon/actions/issues/24)) ([c759cbf](https://github.com/Miragon/actions/commit/c759cbf76918af625b29b4708687f2986ccc871c))
+* **deps:** bump the github-actions group across 1 directory with 2 updates ([#25](https://github.com/Miragon/actions/issues/25)) ([3565e44](https://github.com/Miragon/actions/commit/3565e44917758f1876328cf5df37a0adc7b23ac1))
+
 ## [1.3.0](https://github.com/Miragon/actions/compare/v1.2.1...v1.3.0) (2026-12-29)
 
 
