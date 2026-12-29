@@ -16,7 +16,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: Miragon/actions/validate-agent-skills@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
+      - uses: Miragon/actions/validate-agent-skills@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
 ```
 
 The action needs no token and no marketplace. It sets up its own version of Node, which stays active for the later steps of the job, so make it the last step.
@@ -26,8 +26,8 @@ The action needs no token and no marketplace. It sets up its own version of Node
 [`validate-claude-code-plugins`](../validate-claude-code-plugins/getting-started.md) checks what Claude Code accepts, this action checks how a skill is built. In a repository with a marketplace, use both in one job. The condition lets the second check run when the first one fails:
 
 ```yaml
-- uses: Miragon/actions/validate-claude-code-plugins@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
-- uses: Miragon/actions/validate-agent-skills@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
+- uses: Miragon/actions/validate-claude-code-plugins@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
+- uses: Miragon/actions/validate-agent-skills@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
   if: ${{ !cancelled() }}
 ```
 
@@ -48,7 +48,7 @@ An `error` fails the step. A `warning` only shows up as an annotation on the pul
 Name the rules that need another level, one per line. The levels are `error`, `warning` and `off`:
 
 ```yaml
-- uses: Miragon/actions/validate-agent-skills@8db3225f943f899fcbb06047122f94fea02f5ad0 # v1.3.0
+- uses: Miragon/actions/validate-agent-skills@99f445b339c32d451bd2412cec900fcb883c1fa7 # v2.0.0
   with:
     paths: |
       plugins
