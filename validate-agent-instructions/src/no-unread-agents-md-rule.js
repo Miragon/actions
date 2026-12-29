@@ -1,7 +1,7 @@
 'use strict';
 
-class AgentsMdIsReadRule {
-  name = 'agents-md-is-read';
+class NoUnreadAgentsMdRule {
+  name = 'no-unread-agents-md';
 
   violationsIn(folder) {
     if (!folder.has('AGENTS.md') || !folder.claudeMdReadInstead) return [];
@@ -12,4 +12,4 @@ class AgentsMdIsReadRule {
   }
 }
 
-module.exports = { AgentsMdIsReadRule };
+module.exports = { NoUnreadAgentsMdRule };

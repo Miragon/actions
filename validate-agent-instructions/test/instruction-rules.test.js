@@ -1,7 +1,7 @@
 'use strict';
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { AgentsMdIsReadRule } = require('../src/agents-md-is-read-rule.js');
+const { NoUnreadAgentsMdRule } = require('../src/no-unread-agents-md-rule.js');
 const { NoLocalFilesRule } = require('../src/no-local-files-rule.js');
 const { ReferenceOnlyRule } = require('../src/reference-only-rule.js');
 
@@ -41,8 +41,8 @@ describe('ReferenceOnlyRule', () => {
   });
 });
 
-describe('AgentsMdIsReadRule', () => {
-  const rule = new AgentsMdIsReadRule();
+describe('NoUnreadAgentsMdRule', () => {
+  const rule = new NoUnreadAgentsMdRule();
 
   it('accepts an AGENTS.md that Claude Code reads, and a folder without one', () => {
     assert.deepEqual(rule.violationsIn(folderWith(['AGENTS.md'])), []);

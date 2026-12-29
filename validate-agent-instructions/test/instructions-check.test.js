@@ -50,7 +50,7 @@ describe('InstructionsCheck', () => {
       '✓ .',
       '::error file=a/CLAUDE.md,title=reference-only::a/CLAUDE.md',
       '::error file=b/CLAUDE.md,title=reference-only::b/CLAUDE.md',
-      '::error file=c/AGENTS.md,title=agents-md-is-read::c/AGENTS.md',
+      '::error file=c/AGENTS.md,title=no-unread-agents-md::c/AGENTS.md',
       '::error file=d/CLAUDE.local.md,title=no-local-files::d/CLAUDE.local.md',
       '\n✗ 5 folder(s) checked: 4 error(s).',
     ]);

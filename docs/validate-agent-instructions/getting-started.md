@@ -25,9 +25,9 @@ The action needs no token and does not change the Node version of the job, so it
 
 | Rule | What it checks |
 |---|---|
-| `reference-only` | A `CLAUDE.md` is optional. When there is one, it contains exactly `@AGENTS.md`, is no symlink and has an `AGENTS.md` next to it. |
-| `agents-md-is-read` | An `AGENTS.md` has a `CLAUDE.md` next to it when there is one in a folder above. The same holds next to a `.claude/CLAUDE.md`. |
-| `no-local-files` | `CLAUDE.local.md`, `AGENTS.local.md` and `AGENTS.override.md` are not committed. |
+| `reference-only` | **Every `CLAUDE.md` is only a pointer.** It contains exactly `@AGENTS.md`, is no symlink, and the `AGENTS.md` next to it exists. |
+| `no-unread-agents-md` | **Claude Code reads every `AGENTS.md`.** Once a folder has a `CLAUDE.md` or `.claude/CLAUDE.md`, Claude Code no longer reads an `AGENTS.md` there or below, unless a `CLAUDE.md` next to it points to it. |
+| `no-local-files` | **No local files are committed.** These are `CLAUDE.local.md`, `AGENTS.local.md` and `AGENTS.override.md`. |
 
 Every finding fails the step and shows up as an annotation on the pull request.
 
@@ -37,9 +37,17 @@ So a repository has two valid setups: only `AGENTS.md` files, or a `CLAUDE.md` n
 @AGENTS.md
 ```
 
+In this example, `no-unread-agents-md` reports `foo/AGENTS.md`, although each file on its own is fine. Adding `foo/CLAUDE.md` with the line above fixes it:
+
+```text
+AGENTS.md
+CLAUDE.md        contains @AGENTS.md
+foo/AGENTS.md    not read, because of the CLAUDE.md in the root
+```
+
 ## Why these rules
 
-By default, Claude Code reads an `AGENTS.md` only when there is no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. One `CLAUDE.md` in the root therefore hides the `AGENTS.md` files in all folders below, unless each has its own reference. The [Claude Code docs](https://code.claude.com/docs/en/memory#agents-md) describe the details. Last checked on 2026-12-29, with Claude Code 2.1.358.
+By default, Claude Code reads an `AGENTS.md` only when there is no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. With one `CLAUDE.md` in the root, it therefore reads no `AGENTS.md` in the folders below, unless each has its own reference. The [Claude Code docs](https://code.claude.com/docs/en/memory#agents-md) describe the details. Last checked on 2026-12-29, with Claude Code 2.1.358.
 
 A personal `CLAUDE.local.md` that is not committed has the same effect, and no check in CI can see it. If you use one in a repository without `CLAUDE.md` files, set **Project instructions** to `claude-md-and-agents-md` in `/config`.
 

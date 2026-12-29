@@ -79,7 +79,7 @@ The rules of the action rest on how Claude Code reads these files, described in 
 | Rule | Behaviour it rests on |
 |---|---|
 | `reference-only` | A `CLAUDE.md` imports a file with `@AGENTS.md`. |
-| `agents-md-is-read` | Claude Code reads an `AGENTS.md` only without a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. |
+| `no-unread-agents-md` | Claude Code reads an `AGENTS.md` only without a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it. |
 | `no-local-files` | `CLAUDE.local.md` is personal and also replaces `AGENTS.md`. `AGENTS.local.md` and `AGENTS.override.md` are not read. |
 
 When it changed, adapt the rules. In both cases, update the date in [`getting-started.md`](docs/validate-agent-instructions/getting-started.md#why-these-rules).
